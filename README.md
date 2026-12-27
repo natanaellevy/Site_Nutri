@@ -30,6 +30,16 @@ O conteúdo principal da nutricionista está centralizado em:
 
 - `src/pages/index.astro`: landing page
 - `src/pages/privacidade.astro`: política de privacidade
+- `src/layouts/BaseLayout.astro`: head, SEO/OG, cabeçalho, rodapé e carregamento do JS
+- `src/components/WaLink.astro`: link de WhatsApp (usa o helper abaixo)
 - `src/lib/whatsapp.ts`: helper para padronizar links do WhatsApp
+- `src/styles/global.css`: identidade visual e movimento
+- `src/scripts/motion.ts`: revelação de títulos e parallax da imagem do meio
+- `public/images/`: fotografias em WebP com larguras responsivas (ver `docs/IMAGE_CREDITS.md`)
+- `public/fonts/`: fontes auto-hospedadas (Instrument Serif + Inter)
 - `public/_headers`: headers para Cloudflare Pages
 - `vercel.json`: headers para Vercel
+
+## Registro do redesenho
+
+Antes/depois e medições ficam em `docs/redesign/`; créditos de imagem em `docs/IMAGE_CREDITS.md`.
