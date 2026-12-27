@@ -1980,6 +1980,12 @@ summary:focus-visible,
 
 .hero__visual-wrap {
   touch-action: pan-y;
+  border-radius: 1.75rem;
+}
+
+.hero__visual-wrap:focus-visible {
+  outline: 3px solid var(--terracotta-dark);
+  outline-offset: 6px;
 }
 
 .hero [data-parallax] {
@@ -2036,6 +2042,10 @@ summary:focus-visible,
   will-change: opacity, transform;
 }
 
+.story__steps {
+  display: contents;
+}
+
 .story__hud {
   position: absolute;
   left: 1rem;
@@ -2081,18 +2091,8 @@ summary:focus-visible,
 }
 
 @media (min-width: 64rem) {
-  .story__media {
-    top: 6.5rem;
-    height: min(68vh, 560px);
-    border-radius: 1.75rem;
-  }
-
-  .story__frame {
-    transition: none;
-  }
-
-  .story__step {
-    min-height: 62svh;
+  .story__steps {
+    display: block;
   }
 }
 
@@ -2246,6 +2246,11 @@ summary:focus-visible,
 .gallery__title {
   font-size: clamp(1.8rem, 4vw, 2.6rem);
   margin-bottom: 1.5rem;
+}
+
+.gallery__viewport:focus-visible {
+  outline: 3px solid var(--terracotta-dark);
+  outline-offset: 4px;
 }
 
 .gallery__viewport {
