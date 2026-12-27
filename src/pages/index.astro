@@ -245,12 +245,14 @@ const galleryItems = [
             {
               siteConfig.heroHighlights.map((item, i) => (
                 <li class="benefit-row story__step" data-story-step={i}>
-                  <span class="benefit-row__num" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
+                  <div class="story__card">
+                    <span class="benefit-row__num" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
                   </div>
                 </li>
               ))
