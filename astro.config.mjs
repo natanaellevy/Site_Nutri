@@ -4,6 +4,11 @@ export default defineConfig({
   output: "static",
   server: {
     host: true
+  },
+  vite: {
+    server: {
+      allowedHosts: true
+    }
   }
 });
 

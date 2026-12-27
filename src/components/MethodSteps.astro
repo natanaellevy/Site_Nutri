@@ -1,0 +1,200 @@
+---
+import { siteConfig } from "../config/site";
+
+const steps = siteConfig.process;
+const total = steps.length;
+const descriptions = JSON.stringify(steps.map((s) => s.description));
+---
+
+<div
+  class="method"
+  data-method
+  data-descriptions={descriptions}
+>
+  <div class="method__progress" aria-hidden="true">
+    <span class="method__bar" data-method-bar></span>
+  </div>
+
+  <div class="method__head">
+    <button
+      type="button"
+      class="method__nav"
+      data-method-prev
+      aria-label="Etapa anterior"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" />
+      </svg>
+    </button>
+
+    <p class="method__count" aria-hidden="true">
+      <span data-method-current>1</span><span class="method__count-sep">/</span><span>{total}</span>
+    </p>
+
+    <button
+      type="button"
+      class="method__nav"
+      data-method-next
+      aria-label="Próxima etapa"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <div
+    class="method__tabs"
+    role="tablist"
+    aria-label="Etapas do atendimento nutricional"
+    data-method-tabs
+  >
+    {
+      steps.map((step, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`method-tab-${i}`}
+          class="method__tab"
+          aria-selected={i === 0 ? "true" : "false"}
+          aria-controls="method-panel"
+          aria-label={step.title}
+          tabindex={i === 0 ? "0" : "-1"}
+          data-method-tab={i}
+        >
+          <span class="method__tab-num">{String(i + 1).padStart(2, "0")}</span>
+          <span class="method__tab-label">{step.title.replace(/^\d+\.\s*/, "")}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div
+    class="method__panel"
+    id="method-panel"
+    role="tabpanel"
+    tabindex="0"
+    aria-live="polite"
+    aria-labelledby="method-tab-0"
+    data-method-panel
+  >
+    <p class="method__num" aria-hidden="true" data-method-num>01</p>
+    <h3 class="method__title" data-method-title>{steps[0].title.replace(/^\d+\.\s*/, "")}</h3>
+    <p class="method__desc" data-method-desc>{steps[0].description}</p>
+    <p class="method__hint">Use as setas do teclado ou toque nas etapas</p>
+  </div>
+</div>
+
+<script>
+  function initMethod(root: HTMLElement) {
+    const tabs = Array.from(
+      root.querySelectorAll<HTMLButtonElement>("[data-method-tab]")
+    );
+    const panel = root.querySelector<HTMLElement>("[data-method-panel]");
+    const numEl = root.querySelector<HTMLElement>("[data-method-num]");
+    const titleEl = root.querySelector<HTMLElement>("[data-method-title]");
+    const descEl = root.querySelector<HTMLElement>("[data-method-desc]");
+    const barEl = root.querySelector<HTMLElement>("[data-method-bar]");
+    const currentEl = root.querySelector<HTMLElement>("[data-method-current]");
+    const prevBtn = root.querySelector<HTMLButtonElement>("[data-method-prev]");
+    const nextBtn = root.querySelector<HTMLButtonElement>("[data-method-next]");
+    const total = tabs.length;
+
+    if (!tabs.length || !panel || !titleEl || !descEl) return;
+
+    let fullDescriptions: string[] = [];
+    try {
+      const raw = root.getAttribute("data-descriptions");
+      if (raw) fullDescriptions = JSON.parse(raw);
+    } catch {
+      fullDescriptions = [];
+    }
+
+    let active = 0;
+
+    const render = () => {
+      tabs.forEach((tab, i) => {
+        const selected = i === active;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        tab.classList.toggle("is-active", selected);
+      });
+      const labelEl = tabs[active].querySelector(".method__tab-label");
+      const numTabEl = tabs[active].querySelector(".method__tab-num");
+      if (labelEl && titleEl) titleEl.textContent = labelEl.textContent?.trim() ?? "";
+      if (numTabEl && numEl) numEl.textContent = numTabEl.textContent?.trim() ?? "";
+      if (descEl && fullDescriptions[active]) descEl.textContent = fullDescriptions[active];
+      if (currentEl) currentEl.textContent = String(active + 1);
+      if (barEl) barEl.style.transform = `scaleX(${(active + 1) / total})`;
+      panel.setAttribute("aria-labelledby", tabs[active].id);
+      // brief re-trigger for a light panel transition (disabled by reduced-motion CSS)
+      panel.classList.remove("is-changing");
+      void panel.offsetWidth;
+      panel.classList.add("is-changing");
+    };
+
+    const go = (i: number, focusTab = false) => {
+      active = (i + total) % total;
+      render();
+      if (focusTab) tabs[active].focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => {
+        active = i;
+        render();
+      });
+      tab.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          go(active + 1, true);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          go(active - 1, true);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          go(0, true);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          go(total - 1, true);
+        }
+      });
+    });
+
+    // Prev/next buttons keep focus on the button (touch + mouse friendly)
+    prevBtn?.addEventListener("click", () => go(active - 1, false));
+    nextBtn?.addEventListener("click", () => go(active + 1, false));
+
+    // Touch swipe on the panel (horizontal only, does not block vertical scroll)
+    let touchStartX: number | null = null;
+    let touchStartY: number | null = null;
+    panel.addEventListener(
+      "touchstart",
+      (e) => {
+        const t = e.changedTouches[0];
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+      },
+      { passive: true }
+    );
+    panel.addEventListener(
+      "touchend",
+      (e) => {
+        if (touchStartX === null || touchStartY === null) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        touchStartX = null;
+        touchStartY = null;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          go(active + (dx < 0 ? 1 : -1), false);
+        }
+      },
+      { passive: true }
+    );
+
+    render();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-method]").forEach(initMethod);
+</script>
