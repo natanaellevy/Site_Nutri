@@ -18,6 +18,9 @@
   --radius-lg: 2rem;
   --radius-pill: 999px;
   --transition: 220ms ease;
+  --reveal-duration: 620ms;
+  --reveal-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --reveal-offset: 20px;
 }
 
 *,
@@ -27,7 +30,15 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+}
+
+/* Rolagem suave só em dispositivos com ponteiro fino (mouse/teclado).
+   No toque, a rolagem segue o comportamento nativo, sem animação artificial. */
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -530,8 +541,7 @@ ul {
   font-weight: 800;
   transition:
     transform var(--transition),
-    box-shadow var(--transition),
-    background var(--transition);
+    opacity var(--transition);
 }
 
 .cta-button svg {
@@ -685,27 +695,32 @@ summary:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero__content > * {
-    animation: rise-in 700ms ease both;
+    animation: rise-in 640ms var(--reveal-ease) both;
+  }
+
+  /* O título não começa escondido: apenas desliza, sem animar opacidade. */
+  .hero__content > h1 {
+    animation-name: slide-in;
   }
 
   .hero__content > *:nth-child(2) {
-    animation-delay: 80ms;
+    animation-delay: 60ms;
   }
 
   .hero__content > *:nth-child(3) {
-    animation-delay: 160ms;
+    animation-delay: 130ms;
   }
 
   .hero__content > *:nth-child(4) {
-    animation-delay: 240ms;
+    animation-delay: 200ms;
   }
 
   .hero__content > *:nth-child(5) {
-    animation-delay: 320ms;
+    animation-delay: 270ms;
   }
 
   .hero__visual {
-    animation: float-in 850ms ease both;
+    animation: float-in 760ms var(--reveal-ease) both;
   }
 }
 
@@ -721,6 +736,16 @@ summary:focus-visible {
   }
 }
 
+@keyframes slide-in {
+  from {
+    transform: translateY(10px);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
 @keyframes float-in {
   from {
     opacity: 0;
@@ -730,5 +755,145 @@ summary:focus-visible {
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* Revelação ao rolar: o estado oculto só é aplicado via JS (is-pending/is-visible
+   em elementos com data-reveal), para que o conteúdo permaneça visível sem
+   JavaScript ou com movimento reduzido. */
+[data-reveal].is-pending,
+[data-reveal].is-visible {
+  transition:
+    transform var(--reveal-duration) var(--reveal-ease),
+    opacity var(--reveal-duration) var(--reveal-ease);
+}
+
+[data-reveal].is-pending {
+  opacity: 0;
+  transform: translateY(var(--reveal-offset));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal].is-pending {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Retorno visual dos cartões para mouse e toque, só com transform/opacidade. */
+.card,
+.service-card,
+.credential-card,
+.process-card,
+.proof-panel {
+  transition:
+    transform var(--transition),
+    opacity var(--transition);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover,
+  .service-card:hover,
+  .credential-card:hover,
+  .process-card:hover,
+  .proof-panel:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.card:active,
+.service-card:active,
+.credential-card:active,
+.process-card:active,
+.proof-panel:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+/* Momento interativo: escolha do assunto da primeira conversa. */
+.topic-picker {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 243, 0.94),
+    rgba(230, 236, 225, 0.72)
+  );
+}
+
+.topic-picker__title {
+  margin: 0;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.topic-picker__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.topic-option {
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 250, 243, 0.88);
+  color: var(--color-olive);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform var(--transition),
+    opacity var(--transition);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .topic-option:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.topic-option:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.topic-option.is-selected {
+  border-color: var(--color-olive);
+  background: var(--color-olive);
+  color: #fffaf6;
+  transform: translateY(-2px);
+}
+
+.topic-option:focus-visible {
+  outline: 3px solid rgba(187, 110, 76, 0.38);
+  outline-offset: 3px;
+}
+
+.topic-picker__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.topic-picker__hint {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 0.92rem;
+}
+
+/* Garantia final: com movimento reduzido, nada anima. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

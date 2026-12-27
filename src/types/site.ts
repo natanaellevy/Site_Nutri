@@ -72,6 +72,12 @@ export interface SiteConfig {
     description: string;
     buttonLabel: string;
   };
+  topicPicker: {
+    title: string;
+    groupLabel: string;
+    hint: string;
+    ctaLabel: string;
+  };
   businessNote: string;
   hours: string[];
   socialLinks: SocialLink[];
