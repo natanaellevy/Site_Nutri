@@ -606,15 +606,18 @@ summary:focus-visible,
   box-shadow: 0 36px 70px -38px var(--shadow);
 }
 
+/* Lockup is top-aligned so the caption ends at a predictable height and
+   the panel's bottom zone stays clear — floating card 1 anchors there
+   and can never cover the caption text. */
 .hero__arch-inner {
   position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.45rem;
-  padding: 16% 9% 8%;
+  padding: 12% 9% 8%;
   text-align: center;
 }
 
@@ -629,6 +632,15 @@ summary:focus-visible,
   color: var(--sage-deep);
   opacity: 0.5;
   pointer-events: none;
+  z-index: 0;
+}
+
+.hero__arch-seal,
+.hero__arch-name,
+.hero__arch-role,
+.hero__arch-quote {
+  position: relative;
+  z-index: 1;
 }
 
 .hero__arch-seal {
@@ -729,7 +741,7 @@ summary:focus-visible,
 }
 
 .float-card--one {
-  margin: -1.75rem 0.5rem 0 auto;
+  margin: 0.75rem 0.5rem 0 auto;
   max-width: 15rem;
   transform: rotate(-1.5deg);
 }
@@ -1347,6 +1359,32 @@ summary:focus-visible,
   color: var(--ink-soft);
 }
 
+/* Very small phones: taller panel + compact lockup so the full caption
+   always fits inside the arch (never clipped by its bottom edge). */
+@media (max-width: 26rem) {
+  .hero__arch {
+    aspect-ratio: 4 / 5;
+  }
+
+  .hero__arch-seal {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .hero__arch-name {
+    font-size: 1.3rem;
+  }
+
+  .hero__arch-sprig {
+    width: 4.5rem;
+  }
+
+  .hero__arch-quote {
+    font-size: 1.05rem;
+  }
+}
+
 /* ---------- responsive ---------- */
 @media (min-width: 48rem) {
   .site-nav {
@@ -1438,13 +1476,13 @@ summary:focus-visible,
   }
 
   .hero__arch-inner {
-    padding: 15% 10% 9%;
+    padding: 10% 10% 7rem;
   }
 
   .float-card--one {
     position: absolute;
     left: 0.75rem;
-    bottom: 1.5rem;
+    bottom: 1.25rem;
     margin: 0;
     max-width: 11.5rem;
     transform: rotate(-1.5deg);
@@ -1467,7 +1505,7 @@ summary:focus-visible,
 
   .float-card--one {
     left: -2.75rem;
-    bottom: 7.5rem;
+    bottom: 1.25rem;
     max-width: 13.5rem;
   }
 
