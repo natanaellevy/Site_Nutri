@@ -109,7 +109,7 @@ const decisionLine = cap(
   snip(siteConfig.finalCta.description, "me conte sua rotina e veja como funciona o atendimento.")
 );
 const hoursLine = siteConfig.hours.slice(0, 2).join(" · ");
-const place = `${siteConfig.city}, ${siteConfig.state}`;
+const place = "Atendimento online para todo o Brasil";
 ---
 
 <BaseLayout path="/">
@@ -332,9 +332,9 @@ const place = `${siteConfig.city}, ${siteConfig.state}`;
         <meta itemprop="telephone" content={siteConfig.whatsapp.display} />
         <meta itemprop="url" content={siteConfig.seo.siteUrl} />
         <meta itemprop="description" content={siteConfig.seo.description} />
-        <div itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
-          <meta itemprop="addressLocality" content={siteConfig.city} />
-          <meta itemprop="addressRegion" content={siteConfig.state} />
+        <div>
+      
+      
         </div>
       </div>
 
@@ -344,9 +344,9 @@ const place = `${siteConfig.city}, ${siteConfig.state}`;
         <meta itemprop="telephone" content={siteConfig.whatsapp.display} />
         <meta itemprop="areaServed" content="Brasil" />
         <meta itemprop="url" content={siteConfig.seo.siteUrl} />
-        <div itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
-          <meta itemprop="addressLocality" content={siteConfig.city} />
-          <meta itemprop="addressRegion" content={siteConfig.state} />
+        <div>
+      
+      
         </div>
       </div>
     </div>
