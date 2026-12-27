@@ -55,10 +55,13 @@ const stripBadges = [...siteConfig.heroBadges, ...siteConfig.heroBadges];
           <span class="hero__side-word">{siteConfig.role}</span>
           <div class="hero__arch-offset"></div>
           <div class="hero__arch" data-parallax="6">
-            <img src="/og-image.svg" alt="" width="1200" height="630" />
-            <div class="hero__arch-caption">
-              <OrganicMotif variant="sprig" />
-              <p>Seu plano precisa funcionar no mundo real.</p>
+            <div class="hero__arch-inner">
+              <OrganicMotif variant="arch" class="hero__arch-motif" />
+              <span class="hero__arch-seal" aria-hidden="true">VM</span>
+              <p class="hero__arch-name">{siteConfig.brandName}</p>
+              <p class="hero__arch-role">{siteConfig.role}</p>
+              <OrganicMotif variant="sprig" class="hero__arch-sprig" />
+              <p class="hero__arch-quote">Seu plano precisa funcionar no mundo real.</p>
             </div>
           </div>
 
