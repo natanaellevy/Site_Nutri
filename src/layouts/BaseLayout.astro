@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import WaLink from "../components/WaLink.astro";
+import WaButton from "../components/WaButton.astro";
 import { siteConfig } from "../config/site";
 
 interface Props {
@@ -85,11 +85,10 @@ const displayName = "Valdirene Monteiro";
           </nav>
         )}
 
-        <WaLink
+        <WaButton
           label="WhatsApp"
           source={isHome ? "topo" : "topo-privacidade"}
-          variant="small"
-          className="top-link"
+          size="sm"
         />
       </div>
     </header>

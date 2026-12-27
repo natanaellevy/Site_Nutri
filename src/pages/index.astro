@@ -1,99 +1,186 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import WaLink from "../components/WaLink.astro";
+import WaButton from "../components/WaButton.astro";
 import { siteConfig } from "../config/site";
 
-/* The headline stays a single string in site.ts; here it is only split so the
-   first clause can rise on its own and one word can carry the italic accent. */
+/* ---------------------------------------------------------------------------
+   Copy policy for this page: every sentence below is selected or trimmed from
+   src/config/site.ts. Nothing new is written about her. The `snip()` helper
+   fails the build if a chosen fragment is not literally part of the source
+   text, so the copy can never drift into invented promises.
+--------------------------------------------------------------------------- */
+const snip = (source: string, fragment: string) => {
+  const trimmed = fragment.replace(/[.!?]+$/, "");
+  if (!source.toLowerCase().includes(trimmed.toLowerCase())) {
+    throw new Error(`Recorte não encontrado no texto original: "${fragment}"`);
+  }
+  // Pontuação final é adicionada no template — nenhuma palavra muda.
+  return trimmed;
+};
+
+/** Só a inicial maiúscula de um recorte; nenhuma palavra é alterada. */
+const cap = (fragment: string) => fragment.charAt(0).toUpperCase() + fragment.slice(1);
+
+/* Hero: first clause of heroTitle + the two existing location/format badges. */
+const heroClause = siteConfig.heroTitle.split(/,\s*/)[0].replace(/[.,]$/, "");
 const accentWord = "estratégia";
-const clauses = siteConfig.heroTitle.split(/,\s*/);
-const clauseA = clauses[0] ?? siteConfig.heroTitle;
-const clauseB = clauses.slice(1).join(", ");
-const hasAccent = clauseA.includes(accentWord);
-const [accentBefore, accentAfter] = hasAccent ? clauseA.split(accentWord) : [clauseA, ""];
+const heroAccentSplit = heroClause.split(accentWord);
+const heroHasAccent = heroClause.includes(accentWord);
+
+/* 01 — Sobre */
+const manifesto = siteConfig.heroBadges[2];
+const aboutSentence = snip(
+  siteConfig.credentials[2].description,
+  "Plano construído com raciocínio clínico, linguagem clara e metas sustentáveis."
+);
+const credentialValues = siteConfig.credentials
+  .filter((credential) => credential.value.trim().toUpperCase() !== "CRN 3 00000")
+  .map((credential) => credential.value)
+  .join(" · ");
+
+/* 02 — Método: title + one verbatim line per step (texts trimmed, not rewritten). */
+const stepLines = [
+  snip(siteConfig.process[0].description, "A consulta inicial investiga objetivos, histórico, exames."),
+  snip(siteConfig.process[1].description, "O plano respeita sua realidade e prioriza metas possíveis."),
+  snip(siteConfig.process[2].description, "As próximas consultas refinam a estratégia com base nos resultados.")
+];
 
 const methodSteps = siteConfig.process.map((step, index) => ({
   number: String(index + 1).padStart(2, "0"),
   title: step.title.replace(/^\d+\.\s*/, ""),
-  description: step.description
+  line: stepLines[index]
 }));
 
-/* The CRN entry in site.ts is still the placeholder "CRN 3 00000".
-   It is deliberately not rendered until a real registration number exists. */
-const realCredentials = siteConfig.credentials.filter(
-  (credential) => credential.value.trim().toUpperCase() !== "CRN 3 00000"
-);
+/* 03 — Atendimentos: title + format + one verbatim line (no bullet lists). */
+const serviceLines = [
+  snip(siteConfig.services[0].description, "Avaliação completa para traçar uma estratégia segura."),
+  snip(siteConfig.services[1].description, "Encontros recorrentes para revisar adesão."),
+  snip(siteConfig.services[2].description, "Estrutura alimentar pensada para quem precisa praticidade.")
+];
 
-const closingSources = ["cta-final"];
+const services = siteConfig.services.map((service, index) => ({
+  number: String(index + 1).padStart(2, "0"),
+  title: service.title,
+  format: service.format,
+  line: serviceLines[index]
+}));
+
+/* 04 — FAQ: existing questions, answers trimmed to a short reply. */
+const faq = [
+  {
+    question: siteConfig.faqs[0].question,
+    answer: snip(
+      siteConfig.faqs[0].answer,
+      "Sim. A consulta online permite avaliação detalhada, definição de metas, plano alimentar personalizado e acompanhamento contínuo."
+    )
+  },
+  {
+    question: siteConfig.faqs[1].question,
+    answer: snip(
+      siteConfig.faqs[1].answer,
+      "Não. A proposta é construir uma estratégia alimentar viável, com flexibilidade, rotina possível."
+    )
+  },
+  {
+    question: siteConfig.faqs[2].question,
+    answer: snip(
+      siteConfig.faqs[2].answer,
+      "Ele faz sentido para quem quer emagrecer sem extremismo, melhorar hábitos e ter um processo individualizado."
+    )
+  },
+  {
+    question: siteConfig.faqs[3].question,
+    answer: snip(
+      siteConfig.faqs[3].answer,
+      "Depois da avaliação inicial, você recebe as orientações combinadas e seguimos com retornos."
+    )
+  }
+];
+
+/* 05 — Próximo passo */
+const closingTitle = cap(
+  snip(siteConfig.finalCta.title, "a próxima conversa pode começar agora.")
+);
+const closingLine = snip(
+  siteConfig.finalCta.description,
+  "Sem pressão, com clareza sobre o melhor caminho."
+);
+const decisionLine = cap(
+  snip(siteConfig.finalCta.description, "me conte sua rotina e veja como funciona o atendimento.")
+);
+const hoursLine = siteConfig.hours.slice(0, 2).join(" · ");
+const place = `${siteConfig.city}, ${siteConfig.state}`;
 ---
 
 <BaseLayout path="/">
   <main id="main-content">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__grid">
-        <div class="hero__copy">
-          <p class="label hero__eyebrow">{siteConfig.heroEyebrow}</p>
-
-          <h1 class="hero__title" id="hero-title">
-            <span class="chunk"
-              >{accentBefore}{hasAccent ? <em>{accentWord}</em> : null}{accentAfter}{clauseB ? "," : ""}
-            </span>{clauseB ? <span class="chunk">{clauseB}</span> : null}
-          </h1>
-
-          <p class="hero__lede">{siteConfig.heroDescription}</p>
-
-          <ul class="hero__meta">
-            <li>{siteConfig.heroBadges[0]}</li>
-            <li>{siteConfig.heroBadges[1]}</li>
-          </ul>
-
-          <div class="hero__action">
-            <WaLink
-              label="Agendar minha consulta"
-              source="hero"
-              variant="lead"
-              message="Olá! Vim pelo site e quero entender como funciona a consulta nutricional."
-            />
-          </div>
-        </div>
-
-        <figure class="hero__media">
+      <div class="hero__media">
+        <picture>
+          <source
+            media="(min-width: 48rem)"
+            type="image/webp"
+            srcset="/images/hero-carrots-wide-960.webp 960w, /images/hero-carrots-wide-1440.webp 1440w, /images/hero-carrots-wide-1920.webp 1920w"
+            sizes="100vw"
+          />
           <img
-            src="/images/hero-carrots-1200.webp"
-            srcset="/images/hero-carrots-560.webp 560w, /images/hero-carrots-840.webp 840w, /images/hero-carrots-1200.webp 1200w"
-            sizes="(min-width: 64rem) 42vw, 100vw"
-            width="1200"
-            height="1500"
+            src="/images/hero-carrots-tall-1080.webp"
+            srcset="/images/hero-carrots-tall-480.webp 480w, /images/hero-carrots-tall-720.webp 720w, /images/hero-carrots-tall-1080.webp 1080w"
+            sizes="100vw"
+            width="1080"
+            height="2138"
             alt="Maço de cenouras recém-colhidas, com terra, sobre uma mesa de madeira sob luz quente."
             fetchpriority="high"
             decoding="async"
           />
-        </figure>
+        </picture>
+      </div>
+      <div class="hero__scrim" aria-hidden="true"></div>
+
+      <div class="shell hero__inner">
+        <div class="hero__copy">
+          <p class="label hero__label">{siteConfig.role}</p>
+
+          <h1 class="hero__title" id="hero-title">
+            <span class="chunk"
+              >{heroAccentSplit[0]}{heroHasAccent ? <em>{accentWord}</em> : null}{heroHasAccent
+                ? heroAccentSplit.slice(1).join(accentWord)
+                : ""}.</span
+            >
+          </h1>
+
+          <p class="hero__support">
+            <span>{siteConfig.heroBadges[0]}</span>
+            <span>{siteConfig.heroBadges[1]}</span>
+          </p>
+
+          <WaButton
+            label="Agendar minha consulta"
+            source="hero"
+            message="Olá! Vim pelo site e quero entender como funciona a consulta nutricional."
+          />
+        </div>
       </div>
     </section>
 
     <section class="section" id="sobre" aria-labelledby="sobre-title">
       <div class="shell">
         <div class="section__head" data-reveal>
-          <p class="label"><span class="num">01</span> — Sobre o atendimento</p>
+          <p class="label"><span class="num">01</span> — Sobre</p>
         </div>
 
         <div class="about">
           <div class="about__text">
-            <h2 class="about__lead" id="sobre-title" data-reveal>
-              {siteConfig.heroBadges[2]}.
-            </h2>
-
-            <p class="about__body">
-              {siteConfig.credentials[2].description}
-            </p>
+            <h2 class="about__lead" id="sobre-title" data-reveal>{manifesto}.</h2>
+            <p class="about__body">{aboutSentence}.</p>
+            <p class="about__cred">{credentialValues}</p>
           </div>
 
           <figure class="about__figure">
             <img
               src="/images/manifesto-hands-960.webp"
               srcset="/images/manifesto-hands-420.webp 420w, /images/manifesto-hands-640.webp 640w, /images/manifesto-hands-960.webp 960w"
-              sizes="(min-width: 64rem) 30vw, 100vw"
+              sizes="(min-width: 64rem) 44vw, 100vw"
               width="960"
               height="720"
               alt="Mãos em concha segurando tomates recém-colhidos, em luz quente de fim de tarde."
@@ -105,23 +192,9 @@ const closingSources = ["cta-final"];
 
         <ul class="notes">
           {siteConfig.heroHighlights.map((item) => (
-            <li class="note">
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </li>
+            <li class="note">{item.title}</li>
           ))}
         </ul>
-
-        {realCredentials.length > 0 && (
-          <dl class="facts">
-            {realCredentials.map((credential) => (
-              <div class="fact">
-                <dt>{credential.title}</dt>
-                <dd>{credential.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
     </section>
 
@@ -140,7 +213,7 @@ const closingSources = ["cta-final"];
             <li class="row">
               <span class="row__num">{step.number}</span>
               <h3 class="row__title">{step.title}</h3>
-              <p class="row__text">{step.description}</p>
+              <p class="row__text">{step.line}.</p>
             </li>
           ))}
         </ol>
@@ -158,24 +231,29 @@ const closingSources = ["cta-final"];
         </h2>
 
         <ol class="rows">
-          {siteConfig.services.map((service, index) => (
+          {services.map((service) => (
             <li class="row">
-              <span class="row__num">{String(index + 1).padStart(2, "0")}</span>
+              <span class="row__num">{service.number}</span>
               <div>
                 <h3 class="row__title">{service.title}</h3>
                 <p class="row__format">{service.format}</p>
               </div>
-              <div>
-                <p class="row__text">{service.description}</p>
-                <ul class="row__points">
-                  {service.highlights.map((highlight) => (
-                    <li>{highlight}</li>
-                  ))}
-                </ul>
-              </div>
+              <p class="row__text">{service.line}.</p>
             </li>
           ))}
         </ol>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="band-title">
+      <div class="shell band__inner">
+        <p class="band__line" id="band-title">{decisionLine}.</p>
+        <span class="band__rule" aria-hidden="true"></span>
+        <WaButton
+          label="Conversar no WhatsApp"
+          source="decisao"
+          message="Olá! Vim pelo site e quero conversar sobre o atendimento nutricional."
+        />
       </div>
     </section>
 
@@ -203,7 +281,7 @@ const closingSources = ["cta-final"];
         </h2>
 
         <div class="faq" itemscope itemtype="https://schema.org/FAQPage">
-          {siteConfig.faqs.map((item) => (
+          {faq.map((item) => (
             <details
               class="faq__item"
               itemscope
@@ -215,7 +293,7 @@ const closingSources = ["cta-final"];
                 <span class="faq__toggle" aria-hidden="true"></span>
               </summary>
               <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
-                <p class="faq__a" itemprop="text">{item.answer}</p>
+                <p class="faq__a" itemprop="text">{item.answer}.</p>
               </div>
             </details>
           ))}
@@ -223,62 +301,27 @@ const closingSources = ["cta-final"];
       </div>
     </section>
 
-    <section class="section" id="contato" aria-labelledby="contato-title">
+    <section class="section section--closing" id="contato" aria-labelledby="contato-title">
       <div class="shell">
         <div class="section__head" data-reveal>
-          <p class="label"><span class="num">05</span> — Próximo passo</p>
+          <p class="label"><span class="num">05</span> — Contato</p>
         </div>
 
-        <div class="closing__grid">
-          <div>
-            <h2 class="closing__title" id="contato-title" data-reveal>
-              {siteConfig.finalCta.title}
-            </h2>
-            <p class="closing__text">{siteConfig.finalCta.description}</p>
-            <div class="closing__action">
-              <WaLink
-                label={siteConfig.finalCta.buttonLabel}
-                source={closingSources[0]}
-                variant="big"
-                message="Olá! Vim pelo site e quero conversar sobre o atendimento nutricional."
-              />
-            </div>
-          </div>
+        <h2 class="closing__title" id="contato-title" data-reveal>{closingTitle}.</h2>
+        <p class="closing__line">{closingLine}.</p>
 
-          <aside class="closing__aside" aria-label="Horários e contato">
-            <div class="aside__group">
-              <p class="label">Horários</p>
-              {siteConfig.hours.map((item) => (
-                <p>{item}</p>
-              ))}
-            </div>
-
-            <div class="aside__group">
-              <p class="label">Contato</p>
-              <p>
-                <a
-                  href={`https://wa.me/${siteConfig.whatsapp.number}`}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                >
-                  {siteConfig.whatsapp.display}
-                </a>
-              </p>
-              {siteConfig.socialLinks.map((link) => (
-                <p>
-                  <a href={link.href} target="_blank" rel="noopener noreferrer nofollow">
-                    {link.label}
-                  </a>
-                </p>
-              ))}
-            </div>
-
-            <div class="aside__group">
-              <p class="label">Presencial</p>
-              <p>{siteConfig.city}, {siteConfig.state}</p>
-            </div>
-          </aside>
+        <div class="closing__action">
+          <WaButton
+            label="Conversar no WhatsApp"
+            source="cta-final"
+            message="Olá! Vim pelo site e quero conversar sobre o atendimento nutricional."
+          />
         </div>
+
+        <p class="closing__meta">
+          <span>{hoursLine}</span>
+          <span>{place}</span>
+        </p>
       </div>
     </section>
 

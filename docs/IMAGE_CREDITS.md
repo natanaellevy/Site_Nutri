@@ -11,12 +11,12 @@ larguras responsivas antes de entrar em `public/images/`.
 
 | Campo | Valor |
 | --- | --- |
-| Arquivo | `public/images/hero-carrots-560.webp`, `hero-carrots-840.webp`, `hero-carrots-1200.webp` |
+| Arquivo | `public/images/hero-carrots-wide-960.webp`, `hero-carrots-wide-1440.webp`, `hero-carrots-wide-1920.webp` (telas largas) e `hero-carrots-tall-480.webp`, `hero-carrots-tall-720.webp`, `hero-carrots-tall-1080.webp` (telas estreitas) |
 | Obra original | "Garden Fresh Carrots" |
 | Fotógrafo | Thomas Wavid Johns ([@neonbites](https://unsplash.com/@neonbites)) |
 | Origem | https://unsplash.com/photos/O3XAIg8U4XQ |
 | Licença | Unsplash License — https://unsplash.com/license |
-| Uso na página | Hero, recorte 4:5 |
+| Uso na página | Hero em tela cheia: recorte amplo (wide, ~16:9) e vertical (tall, ~9:16) servidos por `srcset` conforme a proporção da viewport |
 
 ## 2. Seção 01 (Sobre) — mãos com tomates
 
@@ -27,7 +27,7 @@ larguras responsivas antes de entrar em `public/images/`.
 | Fotógrafo | Jametlene Reskp ([@reskp](https://unsplash.com/@reskp)) |
 | Origem | https://unsplash.com/photos/vUVa3_oGvXE |
 | Licença | Unsplash License — https://unsplash.com/license |
-| Uso na página | Imagem de apoio da seção Sobre, recorte 4:3 |
+| Uso na página | Imagem de apoio da seção Sobre, recorte paisagem |
 
 ## 3. Momento full-bleed — cestos na feira
 
