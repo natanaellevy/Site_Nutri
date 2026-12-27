@@ -42,6 +42,8 @@ const isHome = path === "/";
     <noscript>
       <style>
         [data-reveal] { opacity: 1 !important; transform: none !important; }
+        .story__media { position: static; height: auto; display: grid; gap: 1rem; }
+        .story__frame { position: relative; opacity: 1 !important; transform: none !important; }
       </style>
     </noscript>
     <meta property="og:type" content="website" />
@@ -198,6 +200,137 @@ const isHome = path === "/";
           { passive: true }
         );
         updateProgress();
+      }
+
+      // --- Pause heavy CSS motion while its section is off-screen ---
+      if ("IntersectionObserver" in window) {
+        const pauseObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+            });
+          },
+          { threshold: 0 }
+        );
+        document
+          .querySelectorAll(".motion-pause-scope")
+          .forEach((scope) => pauseObserver.observe(scope));
+      }
+
+      // --- Layered scroll parallax (transform-only, desktop widths) ---
+      const scrollLayers = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-scroll-speed]")
+      );
+      const heroSection = document.querySelector<HTMLElement>(".hero");
+      if (
+        scrollLayers.length &&
+        !prefersReducedMotion &&
+        window.matchMedia("(min-width: 900px)").matches
+      ) {
+        const centers = new Map<HTMLElement, number>();
+        const measure = () => {
+          scrollLayers.forEach((el) => {
+            el.style.translate = "";
+            const rect = el.getBoundingClientRect();
+            centers.set(el, rect.top + window.scrollY + rect.height / 2);
+          });
+        };
+        const updateLayers = () => {
+          if (heroSection?.classList.contains("is-offscreen")) return;
+          const mid = window.scrollY + window.innerHeight / 2;
+          scrollLayers.forEach((el) => {
+            const center = centers.get(el);
+            if (center === undefined) return;
+            const factor = Number(el.dataset.scrollSpeed || 0);
+            const clamp = Number(el.dataset.scrollClamp || 40);
+            const y = Math.max(-clamp, Math.min(clamp, (mid - center) * factor));
+            el.style.translate = `0px ${y.toFixed(1)}px`;
+          });
+        };
+        let layerTicking = false;
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!layerTicking) {
+              layerTicking = true;
+              requestAnimationFrame(() => {
+                updateLayers();
+                layerTicking = false;
+              });
+            }
+          },
+          { passive: true }
+        );
+        window.addEventListener("resize", () => {
+          measure();
+          updateLayers();
+        });
+        window.addEventListener("load", () => {
+          measure();
+          updateLayers();
+        });
+        measure();
+        updateLayers();
+      }
+
+      // --- Pinned story: activate frame/step crossing the scroll band ---
+      const storySteps = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-story-step]")
+      );
+      const storyFrames = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-story-frame]")
+      );
+      if (
+        storySteps.length &&
+        storyFrames.length &&
+        !prefersReducedMotion &&
+        "IntersectionObserver" in window &&
+        window.matchMedia("(min-width: 1024px)").matches
+      ) {
+        const setStoryActive = (index: number) => {
+          storyFrames.forEach((frame, i) =>
+            frame.classList.toggle("is-active", i === index)
+          );
+          storySteps.forEach((step, i) =>
+            step.classList.toggle("is-active", i === index)
+          );
+        };
+        const storyObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setStoryActive(
+                  Number(entry.target.getAttribute("data-story-step") || 0)
+                );
+              }
+            });
+          },
+          { rootMargin: "-35% 0px -60% 0px", threshold: 0 }
+        );
+        storySteps.forEach((step) => storyObserver.observe(step));
+      }
+
+      // --- Gallery cards: pointer-driven image shift (hover/focus in CSS) ---
+      if (!prefersReducedMotion) {
+        document
+          .querySelectorAll<HTMLElement>("[data-gallery-media]")
+          .forEach((el) => {
+            el.addEventListener(
+              "pointermove",
+              (event) => {
+                const rect = el.getBoundingClientRect();
+                const px = ((event.clientX - rect.left) / rect.width - 0.5) * 12;
+                const py = ((event.clientY - rect.top) / rect.height - 0.5) * 8;
+                el.style.setProperty("--px", `${px.toFixed(1)}px`);
+                el.style.setProperty("--py", `${py.toFixed(1)}px`);
+              },
+              { passive: true }
+            );
+            el.addEventListener("pointerleave", () => {
+              el.style.setProperty("--px", "0px");
+              el.style.setProperty("--py", "0px");
+            });
+          });
       }
 
       // --- Desktop pointer parallax on hero layers ---

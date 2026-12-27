@@ -8,17 +8,62 @@ import { siteConfig } from "../config/site";
 
 const [hybridCredential, , evidenceCredential] = siteConfig.credentials;
 const stripBadges = [...siteConfig.heroBadges, ...siteConfig.heroBadges];
+
+const storyImages = [
+  {
+    src: "/images/prep-cucumber.webp",
+    width: 1000,
+    height: 667,
+    alt: "Mãos fatiando pepino fresco numa tábua verde, com outros vegetais ao redor"
+  },
+  {
+    src: "/images/salmon-quinoa.webp",
+    width: 500,
+    height: 667,
+    alt: "Filé de salmão grelhado sobre salada de quinoa colorida com ervas frescas, num prato branco"
+  },
+  {
+    src: "/images/breakfast-avocado.webp",
+    width: 563,
+    height: 750,
+    alt: "Torrada com fatias de abacate e folhas verdes, acompanhada de ovos fritos e tomates em fatias"
+  }
+];
+
+const serviceImages = [
+  {
+    src: "/images/market-greens.webp",
+    width: 500,
+    height: 333,
+    alt: "Folhas verdes frescas, ervas e repolhos numa banca de mercado"
+  },
+  {
+    src: "/images/salmon-quinoa.webp",
+    width: 500,
+    height: 667,
+    alt: "Filé de salmão grelhado sobre salada de quinoa colorida com ervas frescas, num prato branco"
+  },
+  {
+    src: "/images/prep-cucumber.webp",
+    width: 1000,
+    height: 667,
+    alt: "Mãos fatiando pepino fresco numa tábua verde, com outros vegetais ao redor"
+  }
+];
 ---
 
 <BaseLayout path="/">
   <main id="main-content">
-    <!-- HERO — split editorial opening -->
-    <section class="hero">
+    <!-- HERO — split editorial opening with real photo in motion -->
+    <section class="hero motion-pause-scope">
       <div class="container hero__grid">
         <div class="hero__content">
           <span class="eyebrow">{siteConfig.heroEyebrow}</span>
-          <h1>
-            Emagreça com <em>estratégia,</em> acolhimento e um plano que cabe na sua vida.
+          <h1 aria-label={siteConfig.heroTitle}>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner">Emagreça com</span></span>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner"><em>estratégia,</em> acolhimento</span></span>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner">e um plano que cabe</span></span>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner">na sua vida.</span></span>
           </h1>
           <p class="hero__lead">{siteConfig.heroDescription}</p>
 
@@ -51,12 +96,26 @@ const stripBadges = [...siteConfig.heroBadges, ...siteConfig.heroBadges];
           </a>
         </div>
 
-        <div class="hero__visual-wrap" aria-hidden="true">
+        <div class="hero__visual-wrap" data-scroll-speed="0.08" data-scroll-clamp="20">
           <span class="hero__side-word">{siteConfig.role}</span>
-          <div class="hero__arch-offset"></div>
+          <div class="hero__arch-offset" data-scroll-speed="0.22" data-scroll-clamp="34" aria-hidden="true"></div>
           <div class="hero__arch" data-parallax="6">
+            <img
+              class="hero__photo kenburns"
+              src="/images/hero-bowl.webp"
+              srcset="/images/hero-bowl-375.webp 375w, /images/hero-bowl.webp 500w"
+              sizes="(min-width: 56.25rem) 420px, 82vw"
+              width="500"
+              height="667"
+              fetchpriority="high"
+              decoding="async"
+              alt="Tigela de salada com abacate, tomate, milho, cenoura ralada, pepino enrolado e folhas verdes sobre mesa de madeira"
+            />
+            <div class="hero__arch-veil" aria-hidden="true"></div>
             <div class="hero__arch-inner">
-              <OrganicMotif variant="arch" class="hero__arch-motif" />
+              <span class="hero__arch-motif-scroll" data-scroll-speed="0.38" data-scroll-clamp="26" aria-hidden="true">
+                <OrganicMotif variant="arch" class="hero__arch-motif" />
+              </span>
               <span class="hero__arch-seal" aria-hidden="true">VM</span>
               <p class="hero__arch-name">{siteConfig.brandName}</p>
               <p class="hero__arch-role">{siteConfig.role}</p>
@@ -92,8 +151,8 @@ const stripBadges = [...siteConfig.heroBadges, ...siteConfig.heroBadges];
       </div>
     </div>
 
-    <!-- BENEFITS -->
-    <section class="section band" id="beneficios">
+    <!-- BENEFITS — pinned story on desktop, stacked images on mobile -->
+    <section class="section band motion-pause-scope" id="beneficios">
       <span class="ghost-num" aria-hidden="true">01</span>
       <div class="container">
         <div data-reveal>
@@ -104,21 +163,41 @@ const stripBadges = [...siteConfig.heroBadges, ...siteConfig.heroBadges];
           />
         </div>
 
-        <ol class="benefits-list">
-          {
-            siteConfig.heroHighlights.map((item, i) => (
-              <li class="benefit-row" data-reveal style={`--reveal-delay: ${i * 120}ms`}>
-                <span class="benefit-row__num" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-              </li>
-            ))
-          }
-        </ol>
+        <div class="story">
+          <div class="story__media">
+            {
+              storyImages.map((image, i) => (
+                <figure class:list={["story__frame", { "is-active": i === 0 }]} data-story-frame={i}>
+                  <img
+                    class="kenburns-soft"
+                    src={image.src}
+                    width={image.width}
+                    height={image.height}
+                    loading="lazy"
+                    decoding="async"
+                    alt={image.alt}
+                  />
+                </figure>
+              ))
+            }
+          </div>
+
+          <ol class="benefits-list story__steps">
+            {
+              siteConfig.heroHighlights.map((item, i) => (
+                <li class="benefit-row story__step" data-story-step={i}>
+                  <span class="benefit-row__num" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -152,20 +231,36 @@ const stripBadges = [...siteConfig.heroBadges, ...siteConfig.heroBadges];
           />
         </div>
 
-        <div class="service-list">
+        <div class="service-grid">
           {
             siteConfig.services.map((service, i) => (
-              <article class="service-row" data-reveal style={`--reveal-delay: ${i * 120}ms`}>
-                <span class="service-row__badge">{service.format}</span>
-                <div>
-                  <h3>{service.title}</h3>
-                  <p class="service-row__desc">{service.description}</p>
+              <article class="service-card" data-reveal style={`--reveal-delay: ${i * 120}ms`}>
+                <div
+                  class="service-card__media"
+                  tabindex="0"
+                  role="group"
+                  aria-label={service.title}
+                  data-gallery-media
+                >
+                  <img
+                    src={serviceImages[i].src}
+                    width={serviceImages[i].width}
+                    height={serviceImages[i].height}
+                    loading="lazy"
+                    decoding="async"
+                    alt={serviceImages[i].alt}
+                  />
                 </div>
-                <ul class="feature-list">
-                  {service.highlights.map((highlight) => (
-                    <li>{highlight}</li>
-                  ))}
-                </ul>
+                <div class="service-card__body">
+                  <span class="service-card__badge">{service.format}</span>
+                  <h3>{service.title}</h3>
+                  <p class="service-card__desc">{service.description}</p>
+                  <ul class="feature-list">
+                    {service.highlights.map((highlight) => (
+                      <li>{highlight}</li>
+                    ))}
+                  </ul>
+                </div>
               </article>
             ))
           }

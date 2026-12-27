@@ -1559,3 +1559,358 @@ summary:focus-visible,
     transform: translateY(0);
   }
 }
+
+/* ---------- real photography in motion (added round) ---------- */
+
+/* Hero photo inside the arch + tasteful veil so the lockup stays readable */
+.hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  transform: scale(1.08);
+  will-change: transform;
+}
+
+.hero__arch-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(238, 243, 234, 0.95) 0%,
+    rgba(238, 243, 234, 0.9) 42%,
+    rgba(238, 243, 234, 0.6) 66%,
+    rgba(251, 246, 236, 0.15) 100%
+  );
+}
+
+.hero__arch-inner {
+  z-index: 2;
+}
+
+/* Motif now lives inside a scroll-parallax wrapper (JS sets `translate`) */
+.hero__arch-motif-scroll {
+  display: block;
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  max-width: 10rem;
+  height: auto;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero__arch-motif {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.08) translate(1.4%, 0.8%);
+  }
+  to {
+    transform: scale(1.18) translate(-1.4%, -0.8%);
+  }
+}
+
+@keyframes kenburns-soft {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1.1) translate(-1.5%, 1%);
+  }
+}
+
+.kenburns {
+  animation: kenburns 22s ease-in-out infinite alternate;
+}
+
+.kenburns-soft {
+  animation: kenburns-soft 16s ease-in-out infinite alternate;
+}
+
+.motion-pause-scope.is-offscreen .kenburns,
+.motion-pause-scope.is-offscreen .kenburns-soft {
+  animation-play-state: paused;
+}
+
+/* Masked hero title reveal: lines rise through an overflow mask */
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.07em 0.13em;
+  margin-block: -0.07em -0.13em;
+}
+
+.hero__line-inner {
+  display: block;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__line-inner {
+    transform: translateY(118%);
+    animation: line-rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero__line:nth-child(2) .hero__line-inner {
+    animation-delay: 0.12s;
+  }
+
+  .hero__line:nth-child(3) .hero__line-inner {
+    animation-delay: 0.24s;
+  }
+
+  .hero__line:nth-child(4) .hero__line-inner {
+    animation-delay: 0.36s;
+  }
+
+  /* Masked lines replace the old whole-block rise for the H1 */
+  .hero__content > *:nth-child(2) {
+    animation: none;
+  }
+}
+
+@keyframes line-rise {
+  from {
+    transform: translateY(118%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Hero fills the first viewport on split widths */
+@media (min-width: 56.25rem) {
+  .hero {
+    min-height: calc(100svh - 4.5rem);
+    display: flex;
+    align-items: center;
+  }
+
+  .hero__arch {
+    aspect-ratio: auto;
+    height: min(74svh, 680px);
+  }
+}
+
+/* Slower, gentler drift on small screens */
+@media (max-width: 56.24rem) {
+  .kenburns {
+    animation-duration: 30s;
+  }
+}
+
+/* ---------- pinned story (benefits) ---------- */
+.story {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.story__media {
+  display: grid;
+  gap: 1rem;
+}
+
+.story__frame {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: var(--sage-soft);
+}
+
+.story__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.story__step .benefit-row__num {
+  transition: color 400ms ease;
+}
+
+@media (min-width: 64rem) {
+  .story {
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .story__media {
+    position: sticky;
+    top: 6.5rem;
+    display: block;
+    height: min(68vh, 560px);
+    border-radius: 1.75rem;
+    overflow: hidden;
+  }
+
+  .story__frame {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    opacity: 0;
+    transform: scale(1.05);
+    transition:
+      opacity 700ms ease,
+      transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .story__frame.is-active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .story__frame img {
+    animation: none;
+  }
+
+  .story__frame.is-active img {
+    animation: kenburns-soft 18s ease-in-out infinite alternate;
+  }
+
+  .story__step {
+    min-height: 62vh;
+    align-content: center;
+  }
+
+  .story__step .benefit-row__num {
+    color: var(--sage);
+  }
+
+  .story__step.is-active .benefit-row__num {
+    color: var(--terracotta-dark);
+  }
+}
+
+/* ---------- services image cards (gallery) ---------- */
+.service-grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 24px 50px -38px var(--shadow);
+}
+
+.service-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--sage-soft);
+}
+
+.service-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.02);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.service-card__media:hover img,
+.service-card__media:focus-visible img,
+.service-card__media:focus-within img {
+  transform: scale(1.1) translate(var(--px, 0px), var(--py, 0px));
+}
+
+.service-card__body {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.4rem;
+  align-content: start;
+}
+
+.service-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 800;
+  width: fit-content;
+}
+
+.service-card h3 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+}
+
+.service-card__desc {
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .service-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- reduced motion: everything static, no pinning ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero__line-inner {
+    animation: none;
+    transform: none;
+  }
+
+  .hero__photo {
+    animation: none;
+    transform: scale(1.05);
+  }
+
+  .kenburns,
+  .kenburns-soft,
+  .story__frame img,
+  .service-card__media img {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .story__media {
+    position: static;
+    height: auto;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .story__frame {
+    position: relative;
+    inset: auto;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    opacity: 1;
+    transform: none;
+    border-radius: 1.25rem;
+  }
+
+  .story__step {
+    min-height: 0;
+  }
+}
