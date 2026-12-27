@@ -5,6 +5,11 @@ import WhatsAppButton from "../components/WhatsAppButton.astro";
 import { siteConfig } from "../config/site";
 ---
 
+<script>
+  import { initTopicPicker } from "../scripts/topic-picker";
+  initTopicPicker();
+</script>
+
 <BaseLayout path="/">
   <main id="main-content">
     <section class="hero section">
@@ -62,9 +67,9 @@ import { siteConfig } from "../config/site";
           description="Em vez de prometer atalhos, o acompanhamento organiza uma rotina alimentar mais simples, sustentável e alinhada ao seu objetivo."
         />
 
-        <div class="cards-grid">
+        <div class="cards-grid" data-reveal-group>
           {siteConfig.heroHighlights.map((item) => (
-            <article class="card">
+            <article class="card" data-reveal>
               <h3>{item.title}</h3>
               <p>{item.description}</p>
             </article>
@@ -81,9 +86,9 @@ import { siteConfig } from "../config/site";
           description="Cada etapa foi pensada para transformar orientação nutricional em ação prática, sem excesso de informação nem metas irreais."
         />
 
-        <div class="process-grid">
+        <div class="process-grid" data-reveal-group>
           {siteConfig.process.map((step) => (
-            <article class="process-card">
+            <article class="process-card" data-reveal>
               <h3>{step.title}</h3>
               <p>{step.description}</p>
             </article>
@@ -100,9 +105,9 @@ import { siteConfig } from "../config/site";
           description="A landing centraliza a oferta principal em consulta e acompanhamento, deixando claro o que cada etapa entrega e para quem faz sentido."
         />
 
-        <div class="service-grid">
+        <div class="service-grid" data-reveal-group>
           {siteConfig.services.map((service) => (
-            <article class="service-card">
+            <article class="service-card" data-reveal>
               <div class="service-card__top">
                 <span class="service-card__badge">{service.format}</span>
                 <h3>{service.title}</h3>
@@ -115,6 +120,37 @@ import { siteConfig } from "../config/site";
               </ul>
             </article>
           ))}
+        </div>
+
+        <div class="topic-picker" data-topic-picker data-reveal>
+          <p class="topic-picker__title">{siteConfig.topicPicker.title}</p>
+
+          <div
+            class="topic-picker__options"
+            role="group"
+            aria-label={siteConfig.topicPicker.groupLabel}
+          >
+            {siteConfig.services.map((service, index) => (
+              <button
+                type="button"
+                class:list={["topic-option", { "is-selected": index === 0 }]}
+                data-topic-title={service.title}
+                aria-pressed={index === 0}
+              >
+                {service.title}
+              </button>
+            ))}
+          </div>
+
+          <div class="topic-picker__cta" data-topic-cta>
+            <WhatsAppButton
+              label={siteConfig.topicPicker.ctaLabel}
+              source="seletor-servicos"
+              className="cta-button--primary"
+              messageTemplate={`Olá! Vim pelo site e quero conversar sobre ${siteConfig.services[0].title}.`}
+            />
+            <p class="topic-picker__hint">{siteConfig.topicPicker.hint}</p>
+          </div>
         </div>
       </div>
     </section>
@@ -129,9 +165,9 @@ import { siteConfig } from "../config/site";
           />
         </div>
 
-        <div class="credentials-grid">
+        <div class="credentials-grid" data-reveal-group>
           {siteConfig.credentials.map((credential) => (
-            <article class="credential-card">
+            <article class="credential-card" data-reveal>
               <span class="credential-card__label">{credential.title}</span>
               <h3>{credential.value}</h3>
               <p>{credential.description}</p>
@@ -142,8 +178,8 @@ import { siteConfig } from "../config/site";
     </section>
 
     <section class="section section--tinted">
-      <div class="container proof-grid">
-        <div class="proof-panel">
+      <div class="container proof-grid" data-reveal-group>
+        <div class="proof-panel" data-reveal>
           <p class="proof-panel__eyebrow">Reciprocidade que ajuda a iniciar</p>
           <h2>{siteConfig.freeResource.title}</h2>
           <p>{siteConfig.freeResource.description}</p>
@@ -155,7 +191,7 @@ import { siteConfig } from "../config/site";
           />
         </div>
 
-        <div class="proof-panel proof-panel--alt">
+        <div class="proof-panel proof-panel--alt" data-reveal>
           <p class="proof-panel__eyebrow">Prova social responsável</p>
           <h2>Espaço pronto para depoimentos reais e autorizados.</h2>
           <p>
@@ -180,9 +216,9 @@ import { siteConfig } from "../config/site";
           align="center"
         />
 
-        <div class="faq-list" itemscope itemtype="https://schema.org/FAQPage">
+        <div class="faq-list" data-reveal-group itemscope itemtype="https://schema.org/FAQPage">
           {siteConfig.faqs.map((item) => (
-            <details class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+            <details class="faq-item" data-reveal itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
               <summary itemprop="name">{item.question}</summary>
               <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
                 <p itemprop="text">{item.answer}</p>
@@ -194,7 +230,7 @@ import { siteConfig } from "../config/site";
     </section>
 
     <section class="section section--final-cta">
-      <div class="container final-cta">
+      <div class="container final-cta" data-reveal>
         <div class="final-cta__copy">
           <span class="eyebrow">Próximo passo</span>
           <h2>{siteConfig.finalCta.title}</h2>

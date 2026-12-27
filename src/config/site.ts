@@ -140,6 +140,12 @@ export const siteConfig = {
       "Clique no WhatsApp, me conte sua rotina e veja como funciona o atendimento. Sem pressão, com clareza sobre o melhor caminho para o seu momento.",
     buttonLabel: "Conversar no WhatsApp"
   },
+  topicPicker: {
+    title: "Por onde você quer começar?",
+    groupLabel: "Assuntos para a primeira conversa",
+    hint: "A mensagem do WhatsApp já abre com o assunto selecionado.",
+    ctaLabel: "Conversar no WhatsApp"
+  },
   businessNote:
     "Este site foi estruturado para apresentar o atendimento, facilitar o primeiro contato e concentrar a conversão no WhatsApp profissional.",
   hours: [
