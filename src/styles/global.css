@@ -434,6 +434,15 @@ summary:focus-visible,
   overflow: hidden;
 }
 
+/* The story frame is sticky; overflow:hidden here would trap it in a
+   non-scrolling box and it would scroll away. Clip horizontally only
+   (clip creates no scroll container) so the ghost number still bleeds
+   off the right edge but sticky works. */
+#beneficios {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
 .band--ink {
   background: var(--ink);
   color: var(--cream);
@@ -1765,8 +1774,7 @@ summary:focus-visible,
 
 /* ---------- pinned story (benefits) ---------- */
 .story {
-  display: grid;
-  gap: 1.75rem;
+  position: relative;
 }
 
 .story__media {
@@ -1796,6 +1804,7 @@ summary:focus-visible,
 
 @media (min-width: 64rem) {
   .story {
+    display: grid;
     grid-template-columns: 0.92fr 1.08fr;
     gap: clamp(2.5rem, 5vw, 4.5rem);
     align-items: start;
@@ -2015,7 +2024,8 @@ summary:focus-visible,
   position: sticky;
   top: 5.25rem;
   display: block;
-  height: 32svh;
+  height: 34svh;
+  margin-bottom: 1.75rem;
   border-radius: 1.25rem;
   overflow: hidden;
   z-index: 3;
@@ -2043,7 +2053,7 @@ summary:focus-visible,
 }
 
 .story__steps {
-  display: contents;
+  display: block;
 }
 
 .story__hud {
@@ -2091,8 +2101,11 @@ summary:focus-visible,
 }
 
 @media (min-width: 64rem) {
-  .story__steps {
-    display: block;
+  .story__media {
+    top: 6.5rem;
+    height: min(68vh, 560px);
+    margin-bottom: 0;
+    border-radius: 1.75rem;
   }
 }
 

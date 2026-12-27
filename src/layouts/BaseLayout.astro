@@ -537,6 +537,97 @@ const isHome = path === "/";
         window.addEventListener("load", updateGallery);
         updateGallery();
       }
+
+      // --- Plan builder: JSON data in the DOM, wired boringly on purpose ---
+      const builderRoot = document.querySelector<HTMLElement>("[data-builder]");
+      const builderDataEl = document.getElementById("builder-data");
+      if (builderRoot && builderDataEl) {
+        type BuilderItem = {
+          title: string;
+          description: string;
+          highlights: string[];
+          href: string;
+          image: { src: string; alt: string; width: number; height: number };
+        };
+        let builderItems: BuilderItem[] = [];
+        try {
+          builderItems = JSON.parse(
+            builderDataEl.textContent || "[]"
+          ) as BuilderItem[];
+        } catch {
+          builderItems = [];
+        }
+        const bPhoto =
+          builderRoot.querySelector<HTMLImageElement>("[data-builder-photo]");
+        const bMedia =
+          builderRoot.querySelector<HTMLElement>("[data-builder-media]");
+        const bTitle =
+          builderRoot.querySelector<HTMLElement>("[data-builder-title]");
+        const bDesc =
+          builderRoot.querySelector<HTMLElement>("[data-builder-desc]");
+        const bList =
+          builderRoot.querySelector<HTMLElement>("[data-builder-list]");
+        const bCta =
+          builderRoot.querySelector<HTMLAnchorElement>("[data-builder-cta]");
+
+        const applyBuilder = (index: number, animate = true) => {
+          const item = builderItems[index];
+          if (!item) return;
+          if (bPhoto) {
+            bPhoto.src = item.image.src;
+            bPhoto.alt = item.image.alt;
+            bPhoto.width = item.image.width;
+            bPhoto.height = item.image.height;
+          }
+          if (bTitle) bTitle.textContent = item.title;
+          if (bDesc) bDesc.textContent = item.description;
+          if (bCta) bCta.href = item.href;
+          if (bList) {
+            bList.innerHTML = "";
+            item.highlights.forEach((highlight, hi) => {
+              const li = document.createElement("li");
+              li.style.setProperty("--i", String(hi));
+              li.textContent = highlight;
+              bList.appendChild(li);
+            });
+          }
+          builderRoot.setAttribute("data-builder-active", String(index));
+          if (animate && bMedia) {
+            bMedia.classList.remove("is-swapping");
+            void bMedia.offsetWidth;
+            bMedia.classList.add("is-swapping");
+          }
+        };
+
+        const applyFromRadio = (
+          radio: HTMLInputElement | null,
+          animate = true
+        ) => {
+          if (radio) applyBuilder(Number(radio.value), animate);
+        };
+
+        // change covers keyboard arrows/space; click covers mouse/tap.
+        // Both are idempotent, so firing twice is harmless.
+        builderRoot.addEventListener("change", (event) => {
+          const target = event.target as HTMLInputElement;
+          if (target.matches?.("[data-builder-radio]") && target.checked) {
+            applyFromRadio(target);
+          }
+        });
+        builderRoot.addEventListener("click", (event) => {
+          const target = event.target as HTMLInputElement;
+          if (target.matches?.("[data-builder-radio]")) {
+            applyFromRadio(target);
+          }
+        });
+
+        applyFromRadio(
+          builderRoot.querySelector<HTMLInputElement>(
+            "[data-builder-radio]:checked"
+          ),
+          false
+        );
+      }
     </script>
   </body>
 </html>

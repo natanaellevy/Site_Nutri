@@ -66,6 +66,11 @@ const builderData = siteConfig.services.map((service, i) => ({
   )
 }));
 
+/* Builder data lives in the DOM as JSON; the bundled script reads it.
+   (define:vars scripts get hoisted into <head> by Astro and run before
+   the builder markup exists — that is why this is a JSON script tag.) */
+const builderJson = JSON.stringify(builderData).replaceAll("</", "<\\/");
+
 /* Gallery captions are existing strings from site.ts. */
 const galleryItems = [
   {
@@ -504,55 +509,7 @@ const galleryItems = [
       </div>
     </section>
 
-    <script define:vars={{ builder: builderData }} is:inline>
-      const builderRoot = document.querySelector("[data-builder]");
-      if (builderRoot) {
-        const photo = builderRoot.querySelector("[data-builder-photo]");
-        const media = builderRoot.querySelector("[data-builder-media]");
-        const titleEl = builderRoot.querySelector("[data-builder-title]");
-        const descEl = builderRoot.querySelector("[data-builder-desc]");
-        const listEl = builderRoot.querySelector("[data-builder-list]");
-        const ctaEl = builderRoot.querySelector("[data-builder-cta]");
-        const radios = Array.from(
-          builderRoot.querySelectorAll("[data-builder-radio]")
-        );
-
-        const applyBuilder = (index) => {
-          const item = builder[index];
-          if (!item) return;
-          if (photo) {
-            photo.src = item.image.src;
-            photo.alt = item.image.alt;
-            photo.width = item.image.width;
-            photo.height = item.image.height;
-          }
-          if (titleEl) titleEl.textContent = item.title;
-          if (descEl) descEl.textContent = item.description;
-          if (ctaEl) ctaEl.href = item.href;
-          if (listEl) {
-            listEl.innerHTML = "";
-            item.highlights.forEach((highlight, hi) => {
-              const li = document.createElement("li");
-              li.style.setProperty("--i", String(hi));
-              li.textContent = highlight;
-              listEl.appendChild(li);
-            });
-          }
-          builderRoot.setAttribute("data-builder-active", String(index));
-          if (media) {
-            media.classList.remove("is-swapping");
-            void media.offsetWidth;
-            media.classList.add("is-swapping");
-          }
-        };
-
-        radios.forEach((radio) => {
-          radio.addEventListener("change", () => {
-            if (radio.checked) applyBuilder(Number(radio.value));
-          });
-        });
-      }
-    </script>
+    <script type="application/json" id="builder-data" is:inline set:html={builderJson}></script>
 
     <section class="visually-hidden" aria-hidden="true">
       <div itemscope itemtype="https://schema.org/Person">
