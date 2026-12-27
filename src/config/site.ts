@@ -154,8 +154,8 @@ export const siteConfig = {
     }
   ],
   whatsapp: {
-    number: "556199579345",
-    display: "+55 (61) 9957-9345",
+    number: "5561996729007",
+    display: "+55 (61) 99672-9007",
     defaultMessage:
       "Olá! Vim pelo site e gostaria de saber mais sobre a consulta nutricional."
   },
