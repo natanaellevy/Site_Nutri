@@ -1562,7 +1562,9 @@ summary:focus-visible,
 
 /* ---------- real photography in motion (added round) ---------- */
 
-/* Hero photo inside the arch + tasteful veil so the lockup stays readable */
+/* Hero photo inside the arch. The veil is now only a faint top gradient
+   (max 20% alpha, gone by 58% of the panel) so the photograph shows full
+   natural color over most of the arch; text gets localized frosted chips. */
 .hero__photo {
   position: absolute;
   inset: 0;
@@ -1570,7 +1572,7 @@ summary:focus-visible,
   height: 100%;
   object-fit: cover;
   object-position: 50% 38%;
-  transform: scale(1.08);
+  transform: scale(1.06);
   will-change: transform;
 }
 
@@ -1580,15 +1582,51 @@ summary:focus-visible,
   z-index: 1;
   background: linear-gradient(
     180deg,
-    rgba(238, 243, 234, 0.95) 0%,
-    rgba(238, 243, 234, 0.9) 42%,
-    rgba(238, 243, 234, 0.6) 66%,
-    rgba(251, 246, 236, 0.15) 100%
+    rgba(238, 243, 234, 0.2) 0%,
+    rgba(238, 243, 234, 0.07) 34%,
+    transparent 58%
   );
 }
 
 .hero__arch-inner {
   z-index: 2;
+}
+
+/* Localized frosted-cream backdrops behind the lockup + caption text only */
+.hero__arch-name {
+  background: rgba(251, 246, 236, 0.8);
+  -webkit-backdrop-filter: blur(6px) saturate(1.1);
+  backdrop-filter: blur(6px) saturate(1.1);
+  padding: 0.4rem 0.9rem;
+  border-radius: 1rem;
+  box-shadow: 0 10px 28px -18px rgba(36, 23, 18, 0.45);
+}
+
+.hero__arch-role {
+  background: rgba(251, 246, 236, 0.78);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+}
+
+.hero__arch-sprig {
+  position: relative;
+  z-index: 1;
+  background: rgba(251, 246, 236, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.hero__arch-quote {
+  background: rgba(251, 246, 236, 0.85);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  box-shadow: 0 12px 30px -18px rgba(36, 23, 18, 0.5);
 }
 
 /* Motif now lives inside a scroll-parallax wrapper (JS sets `translate`) */
@@ -1611,14 +1649,26 @@ summary:focus-visible,
   width: 100%;
   max-width: none;
   height: auto;
+  opacity: 0.38;
 }
 
+/* Negative delay pre-rolls the drift so movement is already clearly
+   perceptible within the first seconds of looking at the hero. */
 @keyframes kenburns {
   from {
-    transform: scale(1.08) translate(1.4%, 0.8%);
+    transform: scale(1.06) translate(2%, 1.2%);
   }
   to {
-    transform: scale(1.18) translate(-1.4%, -0.8%);
+    transform: scale(1.2) translate(-2%, -1.2%);
+  }
+}
+
+@keyframes kenburns-mobile {
+  from {
+    transform: scale(1.05) translate(1.2%, 0.8%);
+  }
+  to {
+    transform: scale(1.14) translate(-1.2%, -0.8%);
   }
 }
 
@@ -1632,7 +1682,7 @@ summary:focus-visible,
 }
 
 .kenburns {
-  animation: kenburns 22s ease-in-out infinite alternate;
+  animation: kenburns 17s ease-in-out -6s infinite alternate;
 }
 
 .kenburns-soft {
@@ -1700,14 +1750,16 @@ summary:focus-visible,
 
   .hero__arch {
     aspect-ratio: auto;
-    height: min(74svh, 680px);
+    height: clamp(520px, 74svh, 680px);
   }
 }
 
 /* Slower, gentler drift on small screens */
 @media (max-width: 56.24rem) {
   .kenburns {
-    animation-duration: 30s;
+    animation-name: kenburns-mobile;
+    animation-duration: 26s;
+    animation-delay: -8s;
   }
 }
 
