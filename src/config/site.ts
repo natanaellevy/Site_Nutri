@@ -89,7 +89,7 @@ export const siteConfig = {
   credentials: [
     {
       title: "Registro profissional",
-      value: "CRN 3 00000",
+      value: "CRN-1/21997",
       description: "Atualize este campo com o registro oficial antes de publicar."
     },
     {
@@ -144,7 +144,7 @@ export const siteConfig = {
     "Este site foi estruturado para apresentar o atendimento, facilitar o primeiro contato e concentrar a conversão no WhatsApp profissional.",
   hours: [
     "Segunda a sexta: 8h às 11h e de 14h às 17h",
-    "Sábado: 8h às 11h",
+    "Sábado: 8h às 11h · Domingo: fechado",
     "Atendimento online para todo o Brasil"
   ],
   socialLinks: [
