@@ -143,7 +143,7 @@ export const siteConfig = {
   businessNote:
     "Este site foi estruturado para apresentar o atendimento, facilitar o primeiro contato e concentrar a conversão no WhatsApp profissional.",
   hours: [
-    "Segunda a sexta: 8h às 11h e de 14h às 17h",
+    "Segunda a sexta: 9h às 20h",
     "Sábado: fechado · Domingo: fechado",
     "Atendimento online para todo o Brasil"
   ],
