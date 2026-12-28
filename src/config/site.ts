@@ -162,7 +162,7 @@ export const siteConfig = {
   seo: {
     title: "Nutricionista para emagrecimento saudável | Valdirene Monteiro",
     description:
-      "Landing page profissional para nutricionista com foco em emagrecimento saudável, atendimento online, consultas presenciais em Santa Luzia, Cidade Estrutural/DF e conversão direta para o WhatsApp.",
+      "Landing page profissional para nutricionista com foco em emagrecimento saudável, atendimento online para todo o Brasil e conversão direta para o WhatsApp.",
     siteUrl: "https://www.seudominio.com.br",
     locale: "pt_BR",
     ogImage: "/og-image.svg"
