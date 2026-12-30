@@ -5,8 +5,8 @@ export const siteConfig = {
   brandName: "Valdirene Monteiro Nutri",
   professionalName: "Valdirene",
   role: "Nutricionista",
-  city: "Santa Luzia, Cidade Estrutural",
-  state: "DF",
+  city: "Online",
+  state: "Brasil",
   primaryAudience: "pessoas que buscam emagrecimento saudável com uma rotina realista",
   heroEyebrow: "Nutrição clínica com foco em emagrecimento saudável",
   heroTitle: "Emagreça com estratégia, acolhimento e um plano que cabe na sua vida.",
@@ -14,7 +14,7 @@ export const siteConfig = {
     "Atendimento nutricional individual para quem quer sair da dieta restritiva, melhorar a relação com a comida e construir resultados consistentes com leveza.",
   heroBadges: [
     "Atendimento online para todo o Brasil",
-    "Consultas presenciais em Santa Luzia, Cidade Estrutural/DF",
+    "Consulta online, de onde você estiver",
     "Estratégia sem terrorismo alimentar"
   ],
   heroHighlights: [
@@ -61,7 +61,7 @@ export const siteConfig = {
         "Definição de metas possíveis",
         "Plano alimentar personalizado"
       ],
-      format: "Online ou presencial"
+      format: "Online, de onde você estiver"
     },
     {
       title: "Acompanhamento mensal",
@@ -89,14 +89,14 @@ export const siteConfig = {
   credentials: [
     {
       title: "Registro profissional",
-      value: "CRN 3 00000",
+      value: "CRN-1/21997",
       description: "Atualize este campo com o registro oficial antes de publicar."
     },
     {
-      title: "Atendimento híbrido",
-      value: "Online + presencial",
+      title: "Atendimento online",
+      value: "Online",
       description:
-        "Atendimento remoto para todo o Brasil e presencial com foco em uma experiência acolhedora."
+        "Atendimento remoto para todo o Brasil e online com foco em uma experiência acolhedora."
     },
     {
       title: "Conduta clínica",
@@ -143,8 +143,8 @@ export const siteConfig = {
   businessNote:
     "Este site foi estruturado para apresentar o atendimento, facilitar o primeiro contato e concentrar a conversão no WhatsApp profissional.",
   hours: [
-    "Segunda a sexta: 8h às 11h e de 14h às 17h",
-    "Sábado: 8h às 11h",
+    "Segunda a sexta: 9h às 20h",
+    "Sábado: fechado · Domingo: fechado",
     "Atendimento online para todo o Brasil"
   ],
   socialLinks: [
@@ -154,15 +154,15 @@ export const siteConfig = {
     }
   ],
   whatsapp: {
-    number: "5561999579345",
-    display: "+55 (61) 99957-9345",
+    number: "5561996729007",
+    display: "+55 (61) 99672-9007",
     defaultMessage:
       "Olá! Vim pelo site e gostaria de saber mais sobre a consulta nutricional."
   },
   seo: {
     title: "Nutricionista para emagrecimento saudável | Valdirene Monteiro",
     description:
-      "Landing page profissional para nutricionista com foco em emagrecimento saudável, atendimento híbrido, consultas presenciais em Santa Luzia, Cidade Estrutural/DF e conversão direta para o WhatsApp.",
+      "Landing page profissional para nutricionista com foco em emagrecimento saudável, atendimento online para todo o Brasil e conversão direta para o WhatsApp.",
     siteUrl: "https://www.seudominio.com.br",
     locale: "pt_BR",
     ogImage: "/og-image.svg"

@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import WhatsAppButton from "../components/WhatsAppButton.astro";
+import WaButton from "../components/WaButton.astro";
 import { siteConfig } from "../config/site";
 
 interface Props {
@@ -18,6 +18,7 @@ const {
 const canonical = new URL(path, siteConfig.seo.siteUrl).toString();
 const ogImage = new URL(siteConfig.seo.ogImage, siteConfig.seo.siteUrl).toString();
 const isHome = path === "/";
+const displayName = "Valdirene Monteiro";
 ---
 
 <!doctype html>
@@ -28,16 +29,24 @@ const isHome = path === "/";
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#f6f0e6" />
+    <meta name="theme-color" content="#f3ede2" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="preload"
+      href="/fonts/instrument-serif-400.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/inter-wght.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={siteConfig.seo.locale} />
@@ -54,89 +63,77 @@ const isHome = path === "/";
   <body>
     <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
 
-    <header class="site-header">
-      <div class="container site-header__inner">
-        <a class="brand-mark" href="/">
-          <span class="brand-mark__seal">VM</span>
-          <span>
-            <strong>{siteConfig.brandName}</strong>
-            <small>{siteConfig.role}</small>
-          </span>
+    <header class="site-head">
+      <div class="shell site-head__inner">
+        <a class="brand" href="/" aria-label={`${siteConfig.brandName} — página inicial`}>
+          <span class="brand__name">{displayName}</span>
+          <span class="brand__role">{siteConfig.role}</span>
         </a>
 
         {isHome ? (
           <nav class="site-nav" aria-label="Navegação principal">
-            <a href="#beneficios">Benefícios</a>
+            <a href="#sobre">Sobre</a>
             <a href="#como-funciona">Como funciona</a>
             <a href="#servicos">Serviços</a>
-            <a href="#faq">FAQ</a>
+            <a href="#duvidas">Dúvidas</a>
           </nav>
         ) : (
           <nav class="site-nav" aria-label="Navegação secundária">
-            <a href="/">Voltar para a página inicial</a>
+            <a href="/">Início</a>
+            <a href="/#sobre">Sobre</a>
+            <a href="/#servicos">Serviços</a>
           </nav>
         )}
 
-        <WhatsAppButton
-          label="Agendar conversa"
-          source={isHome ? "header" : "header-privacy"}
-          className="cta-button--compact cta-button--primary"
+        <WaButton
+          label="WhatsApp"
+          source={isHome ? "topo" : "topo-privacidade"}
+          size="sm"
         />
       </div>
     </header>
 
     <slot />
 
-    <footer class="site-footer">
-      <div class="container site-footer__grid">
-        <div class="site-footer__brand">
-          <p class="footer-kicker">Contato e atendimento</p>
-          <h2>{siteConfig.brandName}</h2>
-          <p>{siteConfig.businessNote}</p>
-          <p class="footer-contact">{siteConfig.whatsapp.display}</p>
+    <footer class="site-foot">
+      <div class="shell">
+        <div class="site-foot__grid">
+          <div class="site-foot__brand">
+            <span>{siteConfig.brandName}</span>
+            <span class="brand__role">
+              Atendimento online
+            </span>
+          </div>
+
+          <div class="site-foot__links">
+            {siteConfig.socialLinks.map((link) => (
+              <a href={link.href} target="_blank" rel="noopener noreferrer nofollow">
+                {link.label}
+              </a>
+            ))}
+            <a href="/privacidade">Política de privacidade</a>
+            <a href={`https://wa.me/${siteConfig.whatsapp.number}`}>
+              {siteConfig.whatsapp.display}
+            </a>
+          </div>
+
           <p>
-            {siteConfig.city}, {siteConfig.state}
+            Atendimento online para todo o Brasil. CRN-1/21997 · vall050477@gmail.com
           </p>
         </div>
 
-        <div>
-          <p class="footer-kicker">Horários</p>
-          <ul class="footer-list">
-            {siteConfig.hours.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
+        <div class="site-foot__legal">
+          <p>
+            Este site não substitui consulta médica. Informações clínicas, exames e condutas
+            personalizadas devem ser avaliados individualmente durante o atendimento.
+          </p>
+          <p>© {new Date().getFullYear()} {siteConfig.brandName}</p>
         </div>
-
-        <div>
-          <p class="footer-kicker">Links</p>
-          <ul class="footer-list">
-            {siteConfig.socialLinks.map((link) => (
-              <li>
-                <a href={link.href} target="_blank" rel="noopener noreferrer nofollow">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="/privacidade">Política de privacidade</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="container site-footer__legal">
-        <p>
-          Este site não substitui consulta médica. Informações clínicas, exames e condutas
-          personalizadas devem ser avaliados individualmente durante o atendimento.
-        </p>
       </div>
     </footer>
 
-    <WhatsAppButton
-      label="Falar no WhatsApp"
-      source="botao-flutuante"
-      className="cta-button--primary floating-whatsapp"
-    />
+    <script>
+      import "../scripts/motion";
+    </script>
   </body>
 </html>
