@@ -2,16 +2,116 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import WhatsAppButton from "../components/WhatsAppButton.astro";
+import OrganicMotif from "../components/OrganicMotif.astro";
+import MethodSteps from "../components/MethodSteps.astro";
 import { siteConfig } from "../config/site";
+import { buildWhatsAppUrl } from "../lib/whatsapp";
+
+const [hybridCredential, , evidenceCredential] = siteConfig.credentials;
+const stripBadges = [...siteConfig.heroBadges, ...siteConfig.heroBadges];
+
+const storyImages = [
+  {
+    src: "/images/prep-cucumber.webp",
+    width: 1000,
+    height: 667,
+    alt: "Mãos fatiando pepino fresco numa tábua verde, com outros vegetais ao redor"
+  },
+  {
+    src: "/images/salmon-quinoa.webp",
+    width: 500,
+    height: 667,
+    alt: "Filé de salmão grelhado sobre salada de quinoa colorida com ervas frescas, num prato branco"
+  },
+  {
+    src: "/images/breakfast-avocado.webp",
+    width: 563,
+    height: 750,
+    alt: "Torrada com fatias de abacate e folhas verdes, acompanhada de ovos fritos e tomates em fatias"
+  }
+];
+
+const serviceImages = [
+  {
+    src: "/images/market-greens.webp",
+    width: 500,
+    height: 333,
+    alt: "Folhas verdes frescas, ervas e repolhos numa banca de mercado"
+  },
+  {
+    src: "/images/salmon-quinoa.webp",
+    width: 500,
+    height: 667,
+    alt: "Filé de salmão grelhado sobre salada de quinoa colorida com ervas frescas, num prato branco"
+  },
+  {
+    src: "/images/prep-cucumber.webp",
+    width: 1000,
+    height: 667,
+    alt: "Mãos fatiando pepino fresco numa tábua verde, com outros vegetais ao redor"
+  }
+];
+
+/* Builder choices reuse the existing services verbatim; the WhatsApp
+   message only says the visitor is interested in the chosen service. */
+const builderData = siteConfig.services.map((service, i) => ({
+  title: service.title,
+  description: service.description,
+  format: service.format,
+  highlights: service.highlights,
+  image: serviceImages[i],
+  href: buildWhatsAppUrl(
+    `Olá! Vim pelo site e gostaria de saber mais sobre ${service.title}.`,
+    `builder-${i}`
+  )
+}));
+
+/* Builder data lives in the DOM as JSON; the bundled script reads it.
+   (define:vars scripts get hoisted into <head> by Astro and run before
+   the builder markup exists — that is why this is a JSON script tag.) */
+const builderJson = JSON.stringify(builderData).replaceAll("</", "<\\/");
+
+/* Gallery captions are existing strings from site.ts. */
+const galleryItems = [
+  {
+    src: "/images/hero-bowl.webp",
+    width: 500,
+    height: 667,
+    alt: "Tigela de salada com abacate, tomate, milho, cenoura ralada, pepino enrolado e folhas verdes sobre mesa de madeira",
+    caption: siteConfig.heroHighlights[0].title
+  },
+  {
+    ...storyImages[0],
+    caption: siteConfig.heroHighlights[1].title
+  },
+  {
+    ...storyImages[1],
+    caption: siteConfig.heroHighlights[2].title
+  },
+  {
+    ...storyImages[2],
+    caption: siteConfig.heroBadges[0]
+  },
+  {
+    ...serviceImages[0],
+    caption: siteConfig.heroBadges[2]
+  }
+];
 ---
 
 <BaseLayout path="/">
   <main id="main-content">
-    <section class="hero section">
+    <!-- HERO — split editorial opening with real photo in motion -->
+    <section class="hero motion-pause-scope" data-hero-x="0" data-hero-y="0">
       <div class="container hero__grid">
-        <div class="hero__content flow">
+        <div class="hero__content">
           <span class="eyebrow">{siteConfig.heroEyebrow}</span>
-          <h1>{siteConfig.heroTitle}</h1>
+          <h1 aria-label={siteConfig.heroTitle}>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner">Emagreça com</span></span>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner"><em>estratégia,</em> acolhimento</span></span>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner">e um plano que cabe</span></span>
+            <span class="hero__line" aria-hidden="true"><span class="hero__line-inner">na sua vida.</span></span>
+          </h1>
           <p class="hero__lead">{siteConfig.heroDescription}</p>
 
           <div class="hero__actions">
@@ -24,104 +124,297 @@ import { siteConfig } from "../config/site";
             <a class="text-link" href="#como-funciona">Entender como funciona</a>
           </div>
 
-          <ul class="chip-list" aria-label="Diferenciais do atendimento">
-            {siteConfig.heroBadges.map((badge) => (
-              <li>{badge}</li>
-            ))}
+          <ul class="hero__badges" aria-label="Diferenciais do atendimento">
+            {
+              siteConfig.heroBadges.map((badge) => (
+                <li>
+                  <OrganicMotif variant="leaf" />
+                  <span>{badge}</span>
+                </li>
+              ))
+            }
           </ul>
+
+          <a class="hero__scroll-cue" href="#beneficios" aria-label="Entender como funciona">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v16m0 0l-6-6m6 6l6-6" />
+            </svg>
+            <span>Entender como funciona</span>
+          </a>
         </div>
 
-        <div class="hero__visual" aria-hidden="true">
-          <div class="hero-card hero-card--main">
-            <p class="hero-card__kicker">Atendimento estratégico</p>
-            <h2>Seu plano precisa funcionar no mundo real.</h2>
-            <p>
-              O foco do acompanhamento é transformar rotina em resultado com clareza, autonomia
-              e escolhas possíveis.
-            </p>
+        <div
+          class="hero__visual-wrap"
+          data-scroll-speed="0.08"
+          data-scroll-clamp="20"
+          tabindex="0"
+          role="group"
+          aria-label="Cena interativa da página inicial. Use as setas do teclado para mover as camadas."
+          data-hero-visual
+        >
+          <span class="hero__side-word">{siteConfig.role}</span>
+          <div class="hero__arch-offset" data-scroll-speed="0.22" data-scroll-clamp="34" aria-hidden="true"></div>
+          <div class="hero__arch" data-parallax="18" style="--depth: 18px">
+            <img
+              class="hero__photo kenburns"
+              src="/images/hero-bowl.webp"
+              srcset="/images/hero-bowl-375.webp 375w, /images/hero-bowl.webp 500w"
+              sizes="(min-width: 56.25rem) 420px, 82vw"
+              width="500"
+              height="667"
+              fetchpriority="high"
+              decoding="async"
+              alt="Tigela de salada com abacate, tomate, milho, cenoura ralada, pepino enrolado e folhas verdes sobre mesa de madeira"
+            />
+            <div class="hero__arch-veil" aria-hidden="true"></div>
+            <div class="hero__arch-inner">
+              <span class="hero__arch-motif-scroll" data-scroll-speed="0.38" data-scroll-clamp="26" aria-hidden="true">
+                <OrganicMotif variant="arch" class="hero__arch-motif" />
+              </span>
+              <span class="hero__arch-seal" aria-hidden="true">VM</span>
+              <p class="hero__arch-name">{siteConfig.brandName}</p>
+              <p class="hero__arch-role">{siteConfig.role}</p>
+              <OrganicMotif variant="sprig" class="hero__arch-sprig" />
+              <p class="hero__arch-quote">Seu plano precisa funcionar no mundo real.</p>
+            </div>
           </div>
 
-          <div class="hero-card hero-card--accent">
-            <span>Online + presencial</span>
-            <strong>Modelo híbrido</strong>
+          <div class="float-card float-card--one" data-parallax="48" style="--depth: 48px">
+            <span>{hybridCredential.title}</span>
+            <strong>{hybridCredential.value}</strong>
           </div>
 
-          <div class="hero-card hero-card--accent hero-card--secondary">
-            <span>Conduta clínica</span>
-            <strong>Baseada em evidências</strong>
+          <div class="float-card float-card--two" data-parallax="38" style="--depth: 38px">
+            <span>{evidenceCredential.title}</span>
+            <strong>{evidenceCredential.value}</strong>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="beneficios">
-      <div class="container">
-        <SectionHeading
-          eyebrow="Benefícios para quem quer constância"
-          title="A estratégia é desenhada para reduzir atrito e aumentar adesão."
-          description="Em vez de prometer atalhos, o acompanhamento organiza uma rotina alimentar mais simples, sustentável e alinhada ao seu objetivo."
-        />
+    <!-- Existing badges repeated as an editorial strip -->
+    <div class="strip" aria-hidden="true">
+      <div class="strip__track">
+        {
+          stripBadges.map((badge) => (
+            <span class="strip__item">
+              <span>{badge}</span>
+              <OrganicMotif variant="leaf" />
+            </span>
+          ))
+        }
+      </div>
+    </div>
 
-        <div class="cards-grid">
-          {siteConfig.heroHighlights.map((item) => (
-            <article class="card">
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </article>
-          ))}
+    <!-- BENEFITS — pinned story on desktop, stacked images on mobile -->
+    <section class="section band motion-pause-scope" id="beneficios" data-story data-progress="0.000" data-scene="1">
+      <span class="ghost-num" aria-hidden="true">01</span>
+      <div class="container">
+        <div data-reveal>
+          <SectionHeading
+            eyebrow="Benefícios para quem quer constância"
+            title="A estratégia é desenhada para reduzir atrito e aumentar adesão."
+            description="Em vez de prometer atalhos, o acompanhamento organiza uma rotina alimentar mais simples, sustentável e alinhada ao seu objetivo."
+          />
+        </div>
+
+        <div class="story">
+          <div class="story__media">
+            {
+              storyImages.map((image, i) => (
+                <figure class:list={["story__frame", { "is-active": i === 0 }]} data-story-frame={i}>
+                  <img
+                    class="kenburns-soft"
+                    src={image.src}
+                    width={image.width}
+                    height={image.height}
+                    loading="lazy"
+                    decoding="async"
+                    alt={image.alt}
+                  />
+                </figure>
+              ))
+            }
+            <div class="story__hud" aria-hidden="true">
+              <span class="story__rail"><span data-story-bar></span></span>
+              <span class="story__count" data-story-count>1/3</span>
+            </div>
+          </div>
+
+          <ol class="benefits-list story__steps">
+            {
+              siteConfig.heroHighlights.map((item, i) => (
+                <li class="benefit-row story__step" data-story-step={i}>
+                  <div class="story__card">
+                    <span class="benefit-row__num" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.description}</p>
+                    </div>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
         </div>
       </div>
     </section>
 
-    <section class="section section--tinted" id="como-funciona">
+    <!-- METHOD — interactive numbered steps on ink -->
+    <section class="section band band--ink" id="como-funciona">
+      <span class="ghost-num" aria-hidden="true">02</span>
       <div class="container">
-        <SectionHeading
-          eyebrow="Como funciona"
-          title="Um processo claro para começar bem e ajustar com segurança."
-          description="Cada etapa foi pensada para transformar orientação nutricional em ação prática, sem excesso de informação nem metas irreais."
-        />
+        <div data-reveal>
+          <SectionHeading
+            eyebrow="Como funciona"
+            title="Um processo claro para começar bem e ajustar com segurança."
+            description="Cada etapa foi pensada para transformar orientação nutricional em ação prática, sem excesso de informação nem metas irreais."
+          />
+        </div>
 
-        <div class="process-grid">
-          {siteConfig.process.map((step) => (
-            <article class="process-card">
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </article>
-          ))}
+        <div data-reveal>
+          <MethodSteps />
         </div>
       </div>
     </section>
 
-    <section class="section" id="servicos">
+    <!-- SERVICES -->
+    <section class="section band band--sage" id="servicos">
+      <span class="ghost-num" aria-hidden="true">03</span>
       <div class="container">
-        <SectionHeading
-          eyebrow="Serviços"
-          title="Atendimentos desenhados para diferentes momentos da sua rotina."
-          description="A landing centraliza a oferta principal em consulta e acompanhamento, deixando claro o que cada etapa entrega e para quem faz sentido."
-        />
+        <div data-reveal>
+          <SectionHeading
+            eyebrow="Serviços"
+            title="Atendimentos desenhados para diferentes momentos da sua rotina."
+            description="A landing centraliza a oferta principal em consulta e acompanhamento, deixando claro o que cada etapa entrega e para quem faz sentido."
+          />
+        </div>
 
-        <div class="service-grid">
-          {siteConfig.services.map((service) => (
-            <article class="service-card">
-              <div class="service-card__top">
-                <span class="service-card__badge">{service.format}</span>
-                <h3>{service.title}</h3>
-              </div>
-              <p>{service.description}</p>
-              <ul class="feature-list">
-                {service.highlights.map((highlight) => (
-                  <li>{highlight}</li>
-                ))}
+        <div class="builder" data-builder>
+          <fieldset class="builder-options">
+            <legend class="builder-options__legend">Escolha um atendimento</legend>
+            {
+              builderData.map((service, i) => (
+                <label class="builder-option">
+                  <input
+                    type="radio"
+                    name="builder-service"
+                    value={i}
+                    checked={i === 0}
+                    data-builder-radio={i}
+                  />
+                  <span class="builder-option__card">
+                    <span class="service-card__badge">{service.format}</span>
+                    <span class="builder-option__title">{service.title}</span>
+                  </span>
+                </label>
+              ))
+            }
+          </fieldset>
+
+          <div class="builder-result" data-builder-result aria-live="polite">
+            <div class="builder-result__media" data-builder-media>
+              <img
+                data-builder-photo
+                src={builderData[0].image.src}
+                width={builderData[0].image.width}
+                height={builderData[0].image.height}
+                loading="lazy"
+                decoding="async"
+                alt={builderData[0].image.alt}
+              />
+            </div>
+            <div class="builder-result__body">
+              <h3 data-builder-title>{builderData[0].title}</h3>
+              <p class="builder-result__desc" data-builder-desc>{builderData[0].description}</p>
+              <ul class="feature-list builder-checklist" data-builder-list>
+                {
+                  builderData[0].highlights.map((highlight, hi) => (
+                    <li style={`--i: ${hi}`}>{highlight}</li>
+                  ))
+                }
               </ul>
-            </article>
-          ))}
+              <a
+                class="cta-button cta-button--primary builder-cta"
+                data-builder-cta
+                href={builderData[0].href}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M19.05 4.94A9.88 9.88 0 0 0 12.02 2C6.57 2 2.13 6.38 2.13 11.82c0 1.74.46 3.43 1.33 4.92L2 22l5.43-1.42a9.87 9.87 0 0 0 4.59 1.16h.01c5.45 0 9.89-4.38 9.89-9.82 0-2.63-1.03-5.11-2.87-6.98Zm-7.03 15.1h-.01a8.2 8.2 0 0 1-4.17-1.14l-.3-.18-3.22.84.86-3.12-.2-.32a8.07 8.07 0 0 1-1.25-4.3c0-4.47 3.65-8.11 8.15-8.11a8.1 8.1 0 0 1 5.77 2.39 8.01 8.01 0 0 1 2.36 5.72c0 4.48-3.66 8.12-8.14 8.12Zm4.45-6.08c-.24-.12-1.42-.7-1.64-.78-.22-.08-.38-.12-.54.12-.16.23-.62.78-.76.94-.14.16-.28.18-.52.06-.24-.12-1-.36-1.91-1.15-.71-.61-1.19-1.37-1.33-1.6-.14-.23-.01-.35.11-.47.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.29-.02-.41-.06-.12-.54-1.28-.74-1.75-.2-.48-.4-.41-.54-.42-.14 0-.3-.01-.46-.01-.16 0-.42.06-.64.29-.22.23-.84.82-.84 2 0 1.17.87 2.31.99 2.47.12.16 1.69 2.68 4.17 3.65 2.48.98 2.48.65 2.93.61.45-.04 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.22-.16-.46-.29Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span>{siteConfig.finalCta.buttonLabel}</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section--split">
-      <div class="container split-layout">
-        <div>
+    <!-- DRAGGABLE GALLERY — real photos, existing copy as captions -->
+    <section class="section band" aria-labelledby="gallery-title">
+      <span class="ghost-num" aria-hidden="true">03½</span>
+      <div class="container">
+        <h2 class="gallery__title" id="gallery-title">Fotos</h2>
+
+        <div class="gallery" data-gallery-root>
+          <div
+            class="gallery__viewport"
+            tabindex="0"
+            role="region"
+            aria-label="Galeria de fotos. Arraste ou use as setas para navegar."
+            data-gallery
+          >
+            {
+              galleryItems.map((item) => (
+                <figure class="gallery__card">
+                  <div class="gallery__media">
+                    <img
+                      src={item.src}
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                      alt={item.alt}
+                    />
+                  </div>
+                  <figcaption>{item.caption}</figcaption>
+                </figure>
+              ))
+            }
+          </div>
+
+          <div class="gallery__controls">
+            <button type="button" class="gallery__btn" data-gallery-prev aria-label="Foto anterior">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <div class="gallery__rail" aria-hidden="true">
+              <span data-gallery-bar></span>
+            </div>
+            <button type="button" class="gallery__btn" data-gallery-next aria-label="Próxima foto">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREDENTIALS on terracotta -->
+    <section class="section band band--terracotta">
+      <span class="ghost-num" aria-hidden="true">04</span>
+      <div class="container">
+        <div data-reveal>
           <SectionHeading
             eyebrow="Autoridade e confiança"
             title="O site mostra por que essa profissional merece ser considerada."
@@ -130,21 +423,24 @@ import { siteConfig } from "../config/site";
         </div>
 
         <div class="credentials-grid">
-          {siteConfig.credentials.map((credential) => (
-            <article class="credential-card">
-              <span class="credential-card__label">{credential.title}</span>
-              <h3>{credential.value}</h3>
-              <p>{credential.description}</p>
-            </article>
-          ))}
+          {
+            siteConfig.credentials.map((credential, i) => (
+              <article class="credential-card" data-reveal style={`--reveal-delay: ${i * 120}ms`}>
+                <span class="credential-card__label">{credential.title}</span>
+                <h3>{credential.value}</h3>
+                <p>{credential.description}</p>
+              </article>
+            ))
+          }
         </div>
       </div>
     </section>
 
-    <section class="section section--tinted">
-      <div class="container proof-grid">
-        <div class="proof-panel">
-          <p class="proof-panel__eyebrow">Reciprocidade que ajuda a iniciar</p>
+    <!-- FREE RESOURCE (empty testimonial slot removed) -->
+    <section class="section band">
+      <div class="container resource">
+        <div data-reveal>
+          <span class="eyebrow">Reciprocidade que ajuda a iniciar</span>
           <h2>{siteConfig.freeResource.title}</h2>
           <p>{siteConfig.freeResource.description}</p>
           <WhatsAppButton
@@ -154,54 +450,53 @@ import { siteConfig } from "../config/site";
             messageTemplate="Olá! Vim pelo site e gostaria de receber o mini guia gratuito e saber mais sobre a consulta."
           />
         </div>
-
-        <div class="proof-panel proof-panel--alt">
-          <p class="proof-panel__eyebrow">Prova social responsável</p>
-          <h2>Espaço pronto para depoimentos reais e autorizados.</h2>
-          <p>
-            O projeto já deixa a seção preparada para receber avaliações verdadeiras de pacientes,
-            sem recorrer a frases inventadas ou promessas exageradas.
-          </p>
-          <ul class="feature-list">
-            <li>Adicione relatos autorizados e específicos</li>
-            <li>Prefira benefícios percebidos em vez de números absolutos</li>
-            <li>Mantenha linguagem ética e alinhada ao conselho profissional</li>
-          </ul>
+        <div class="resource__motif" data-reveal aria-hidden="true">
+          <OrganicMotif variant="vine" />
         </div>
       </div>
     </section>
 
-    <section class="section" id="faq">
+    <!-- FAQ -->
+    <section class="section band band--cream-deep" id="faq">
+      <span class="ghost-num" aria-hidden="true">05</span>
       <div class="container">
-        <SectionHeading
-          eyebrow="Dúvidas frequentes"
-          title="Respostas rápidas para reduzir incerteza antes do primeiro contato."
-          description="A FAQ diminui fricção, antecipa objeções comuns e ajuda a pessoa certa a dar o próximo passo com mais segurança."
-          align="center"
-        />
+        <div data-reveal>
+          <SectionHeading
+            eyebrow="Dúvidas frequentes"
+            title="Respostas rápidas para reduzir incerteza antes do primeiro contato."
+            description="A FAQ diminui fricção, antecipa objeções comuns e ajuda a pessoa certa a dar o próximo passo com mais segurança."
+            align="center"
+          />
+        </div>
 
         <div class="faq-list" itemscope itemtype="https://schema.org/FAQPage">
-          {siteConfig.faqs.map((item) => (
-            <details class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-              <summary itemprop="name">{item.question}</summary>
-              <div itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
-                <p itemprop="text">{item.answer}</p>
-              </div>
-            </details>
-          ))}
+          {
+            siteConfig.faqs.map((item) => (
+              <details class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+                <summary itemprop="name">{item.question}</summary>
+                <div class="faq-item__answer" itemprop="acceptedAnswer" itemscope itemtype="https://schema.org/Answer">
+                  <p itemprop="text">{item.answer}</p>
+                </div>
+              </details>
+            ))
+          }
         </div>
       </div>
     </section>
 
-    <section class="section section--final-cta">
+    <!-- FINAL CTA -->
+    <section class="section band band--ink">
       <div class="container final-cta">
-        <div class="final-cta__copy">
+        <div class="final-cta__copy" data-reveal>
           <span class="eyebrow">Próximo passo</span>
           <h2>{siteConfig.finalCta.title}</h2>
           <p>{siteConfig.finalCta.description}</p>
         </div>
 
-        <div class="final-cta__action">
+        <div class="final-cta__action" data-reveal style="--reveal-delay: 140ms">
+          <div aria-hidden="true">
+            <OrganicMotif variant="arch" />
+          </div>
           <WhatsAppButton
             label={siteConfig.finalCta.buttonLabel}
             source="cta-final"
@@ -215,6 +510,8 @@ import { siteConfig } from "../config/site";
         </div>
       </div>
     </section>
+
+    <script type="application/json" id="builder-data" is:inline set:html={builderJson}></script>
 
     <section class="visually-hidden" aria-hidden="true">
       <div itemscope itemtype="https://schema.org/Person">

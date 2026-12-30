@@ -28,7 +28,7 @@ const isHome = path === "/";
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#f6f0e6" />
+    <meta name="theme-color" content="#fbf6ec" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -37,8 +37,15 @@ const isHome = path === "/";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap"
     />
+    <noscript>
+      <style>
+        [data-reveal] { opacity: 1 !important; transform: none !important; }
+        .story__media { position: static; height: auto; display: grid; gap: 1rem; }
+        .story__frame { position: relative; opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={siteConfig.seo.locale} />
     <meta property="og:title" content={title} />
@@ -53,6 +60,9 @@ const isHome = path === "/";
   </head>
   <body>
     <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
+    <div class="scroll-progress" aria-hidden="true">
+      <span class="scroll-progress__bar" data-scroll-progress></span>
+    </div>
 
     <header class="site-header">
       <div class="container site-header__inner">
@@ -131,6 +141,8 @@ const isHome = path === "/";
           personalizadas devem ser avaliados individualmente durante o atendimento.
         </p>
       </div>
+
+      <p class="footer-giant" aria-hidden="true">{siteConfig.brandName}</p>
     </footer>
 
     <WhatsAppButton
@@ -138,5 +150,484 @@ const isHome = path === "/";
       source="botao-flutuante"
       className="cta-button--primary floating-whatsapp"
     />
+
+    <script>
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      // --- Scroll reveal (IntersectionObserver) ---
+      const revealEls = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+        revealEls.forEach((el) => el.classList.add("is-visible"));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      }
+
+      // --- Scroll-driven organic line progress ---
+      const progressBar = document.querySelector<HTMLElement>(
+        "[data-scroll-progress]"
+      );
+      if (progressBar && !prefersReducedMotion) {
+        let ticking = false;
+        const updateProgress = () => {
+          const max =
+            document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = max > 0 ? window.scrollY / max : 0;
+          progressBar.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+          ticking = false;
+        };
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(updateProgress);
+            }
+          },
+          { passive: true }
+        );
+        updateProgress();
+      }
+
+      // --- Pause heavy CSS motion while its section is off-screen ---
+      if ("IntersectionObserver" in window) {
+        const pauseObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+            });
+          },
+          { threshold: 0 }
+        );
+        document
+          .querySelectorAll(".motion-pause-scope")
+          .forEach((scope) => pauseObserver.observe(scope));
+      }
+
+      // --- Layered scroll parallax (transform-only, desktop widths) ---
+      const scrollLayers = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-scroll-speed]")
+      );
+      const heroSection = document.querySelector<HTMLElement>(".hero");
+      if (
+        scrollLayers.length &&
+        !prefersReducedMotion &&
+        window.matchMedia("(min-width: 900px)").matches
+      ) {
+        const centers = new Map<HTMLElement, number>();
+        const measure = () => {
+          scrollLayers.forEach((el) => {
+            el.style.translate = "";
+            const rect = el.getBoundingClientRect();
+            centers.set(el, rect.top + window.scrollY + rect.height / 2);
+          });
+        };
+        const updateLayers = () => {
+          if (heroSection?.classList.contains("is-offscreen")) return;
+          const mid = window.scrollY + window.innerHeight / 2;
+          scrollLayers.forEach((el) => {
+            const center = centers.get(el);
+            if (center === undefined) return;
+            const factor = Number(el.dataset.scrollSpeed || 0);
+            const clamp = Number(el.dataset.scrollClamp || 40);
+            const y = Math.max(-clamp, Math.min(clamp, (mid - center) * factor));
+            el.style.translate = `0px ${y.toFixed(1)}px`;
+          });
+        };
+        let layerTicking = false;
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!layerTicking) {
+              layerTicking = true;
+              requestAnimationFrame(() => {
+                updateLayers();
+                layerTicking = false;
+              });
+            }
+          },
+          { passive: true }
+        );
+        window.addEventListener("resize", () => {
+          measure();
+          updateLayers();
+        });
+        window.addEventListener("load", () => {
+          measure();
+          updateLayers();
+        });
+        measure();
+        updateLayers();
+      }
+
+      // --- Scroll-scrubbed story: continuous progress, fully reversible ---
+      const storyEl = document.querySelector<HTMLElement>("[data-story]");
+      if (storyEl && !prefersReducedMotion) {
+        const storySteps = Array.from(
+          storyEl.querySelectorAll<HTMLElement>("[data-story-step]")
+        );
+        const storyFrames = Array.from(
+          storyEl.querySelectorAll<HTMLElement>("[data-story-frame]")
+        );
+        const storyBar = storyEl.querySelector<HTMLElement>("[data-story-bar]");
+        const storyCount = storyEl.querySelector<HTMLElement>("[data-story-count]");
+        if (storySteps.length && storySteps.length === storyFrames.length) {
+          const sceneCenters: number[] = [];
+          for (let i = 0; i < storySteps.length; i++) {
+            sceneCenters.push(storySteps.length > 1 ? i / (storySteps.length - 1) : 0);
+          }
+          const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+          const updateStory = () => {
+            const focal = window.innerHeight * 0.55;
+            const centers = storySteps.map((step) => {
+              const rect = step.getBoundingClientRect();
+              return rect.top + rect.height / 2;
+            });
+            const denom = centers[centers.length - 1] - centers[0] || 1;
+            const progress = clamp01((focal - centers[0]) / denom);
+            let nearest = 0;
+            let nearestDist = Infinity;
+            sceneCenters.forEach((center, i) => {
+              const dist = Math.abs(progress - center);
+              if (dist < nearestDist) {
+                nearestDist = dist;
+                nearest = i;
+              }
+            });
+            storyFrames.forEach((frame, i) => {
+              const w = clamp01(1 - Math.abs(progress - sceneCenters[i]) / 0.5);
+              frame.style.opacity = w.toFixed(3);
+              frame.style.transform = `scale(${(1.07 - 0.07 * w).toFixed(3)}) translateY(${((1 - w) * 10).toFixed(1)}px)`;
+              frame.style.clipPath = `inset(0 ${((1 - w) * 14).toFixed(1)}% 0 ${((1 - w) * 14).toFixed(1)}%)`;
+              frame.classList.toggle("is-active", i === nearest);
+            });
+            storySteps.forEach((step, i) => {
+              const w = clamp01(1 - Math.abs(progress - sceneCenters[i]) / 0.5);
+              step.style.opacity = (0.8 + 0.2 * w).toFixed(3);
+              step.style.transform = `translateX(${((1 - w) * 12).toFixed(1)}px)`;
+              step.classList.toggle("is-active", i === nearest);
+            });
+            storyEl.dataset.progress = progress.toFixed(3);
+            storyEl.dataset.scene = String(nearest + 1);
+            if (storyBar) storyBar.style.transform = `scaleX(${progress.toFixed(3)})`;
+            if (storyCount) storyCount.textContent = `${nearest + 1}/${storySteps.length}`;
+          };
+          let storyTicking = false;
+          const queueStory = () => {
+            if (!storyTicking) {
+              storyTicking = true;
+              requestAnimationFrame(() => {
+                updateStory();
+                storyTicking = false;
+              });
+            }
+          };
+          window.addEventListener("scroll", queueStory, { passive: true });
+          window.addEventListener("resize", queueStory);
+          window.addEventListener("load", queueStory);
+          updateStory();
+        }
+      }
+
+      // --- Hero layers follow the visitor (mouse, touch drag, keys) ---
+      const heroEl = document.querySelector<HTMLElement>(".hero");
+      const heroVisual = document.querySelector<HTMLElement>("[data-hero-visual]");
+      if (heroEl && !prefersReducedMotion) {
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
+        let heroRaf = 0;
+        const clampN = (v: number) => Math.max(-1, Math.min(1, v));
+        const tickHero = () => {
+          currentX += (targetX - currentX) * 0.09;
+          currentY += (targetY - currentY) * 0.09;
+          if (Math.abs(targetX - currentX) < 0.001) currentX = targetX;
+          if (Math.abs(targetY - currentY) < 0.001) currentY = targetY;
+          heroEl.style.setProperty("--hero-px", currentX.toFixed(3));
+          heroEl.style.setProperty("--hero-py", currentY.toFixed(3));
+          heroEl.dataset.heroX = currentX.toFixed(2);
+          heroEl.dataset.heroY = currentY.toFixed(2);
+          if (currentX !== targetX || currentY !== targetY) {
+            heroRaf = requestAnimationFrame(tickHero);
+          } else {
+            heroRaf = 0;
+          }
+        };
+        const kickHero = () => {
+          if (!heroRaf) heroRaf = requestAnimationFrame(tickHero);
+        };
+        heroEl.addEventListener(
+          "pointermove",
+          (event) => {
+            const rect = heroEl.getBoundingClientRect();
+            targetX = clampN(((event.clientX - rect.left) / rect.width - 0.5) * 2);
+            targetY = clampN(((event.clientY - rect.top) / rect.height - 0.5) * 2);
+            kickHero();
+          },
+          { passive: true }
+        );
+        heroEl.addEventListener("pointerleave", () => {
+          targetX = 0;
+          targetY = 0;
+          kickHero();
+        });
+        heroEl.addEventListener("pointerup", (event) => {
+          if (event.pointerType !== "mouse") {
+            targetX = 0;
+            targetY = 0;
+            kickHero();
+          }
+        });
+        heroEl.addEventListener("pointercancel", () => {
+          targetX = 0;
+          targetY = 0;
+          kickHero();
+        });
+        heroVisual?.addEventListener("keydown", (event) => {
+          const step = 0.25;
+          let handled = true;
+          if (event.key === "ArrowRight") targetX = clampN(targetX + step);
+          else if (event.key === "ArrowLeft") targetX = clampN(targetX - step);
+          else if (event.key === "ArrowDown") targetY = clampN(targetY + step);
+          else if (event.key === "ArrowUp") targetY = clampN(targetY - step);
+          else if (event.key === "Home") {
+            targetX = 0;
+            targetY = 0;
+          } else handled = false;
+          if (handled) {
+            event.preventDefault();
+            kickHero();
+          }
+        });
+      }
+
+      // --- Draggable gallery: drag + momentum, keys, buttons, parallax ---
+      const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+      if (gallery) {
+        const galleryCards = Array.from(
+          gallery.querySelectorAll<HTMLElement>(".gallery__card")
+        );
+        const galleryBar = document.querySelector<HTMLElement>("[data-gallery-bar]");
+        const prevBtn = document.querySelector<HTMLButtonElement>("[data-gallery-prev]");
+        const nextBtn = document.querySelector<HTMLButtonElement>("[data-gallery-next]");
+        const cardStep = () => (galleryCards[0]?.offsetWidth || 300) + 18;
+        const maxGalleryScroll = () =>
+          Math.max(1, gallery.scrollWidth - gallery.clientWidth);
+        const updateGallery = () => {
+          const progress = gallery.scrollLeft / maxGalleryScroll();
+          if (galleryBar) galleryBar.style.transform = `scaleX(${progress.toFixed(3)})`;
+          gallery.dataset.galleryProgress = progress.toFixed(3);
+          if (!prefersReducedMotion) {
+            const viewRect = gallery.getBoundingClientRect();
+            const viewCenter = viewRect.left + viewRect.width / 2;
+            galleryCards.forEach((card) => {
+              const img = card.querySelector<HTMLImageElement>("img");
+              if (!img) return;
+              const rect = card.getBoundingClientRect();
+              const diff = rect.left + rect.width / 2 - viewCenter;
+              const x = Math.max(-16, Math.min(16, -diff * 0.045));
+              img.style.transform = `scale(1.14) translateX(${x.toFixed(1)}px)`;
+            });
+          }
+        };
+        let galleryTicking = false;
+        gallery.addEventListener(
+          "scroll",
+          () => {
+            if (!galleryTicking) {
+              galleryTicking = true;
+              requestAnimationFrame(() => {
+                updateGallery();
+                galleryTicking = false;
+              });
+            }
+          },
+          { passive: true }
+        );
+        gallery.addEventListener("keydown", (event) => {
+          const behavior: ScrollBehavior = prefersReducedMotion ? "auto" : "smooth";
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            gallery.scrollBy({ left: cardStep(), behavior });
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            gallery.scrollBy({ left: -cardStep(), behavior });
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            gallery.scrollTo({ left: 0, behavior });
+          } else if (event.key === "End") {
+            event.preventDefault();
+            gallery.scrollTo({ left: maxGalleryScroll(), behavior });
+          }
+        });
+        prevBtn?.addEventListener("click", () =>
+          gallery.scrollBy({ left: -cardStep(), behavior: prefersReducedMotion ? "auto" : "smooth" })
+        );
+        nextBtn?.addEventListener("click", () =>
+          gallery.scrollBy({ left: cardStep(), behavior: prefersReducedMotion ? "auto" : "smooth" })
+        );
+
+        let dragging = false;
+        let startX = 0;
+        let startScroll = 0;
+        let lastScroll = 0;
+        let lastTime = 0;
+        let velocity = 0;
+        let momentumRaf = 0;
+        gallery.addEventListener("pointerdown", (event) => {
+          if (event.pointerType === "touch") return;
+          dragging = true;
+          cancelAnimationFrame(momentumRaf);
+          momentumRaf = 0;
+          startX = event.clientX;
+          startScroll = gallery.scrollLeft;
+          lastScroll = startScroll;
+          lastTime = performance.now();
+          velocity = 0;
+          gallery.classList.add("is-dragging");
+          try {
+            gallery.setPointerCapture(event.pointerId);
+          } catch {
+            /* pointer capture unsupported — drag still works via bubbling */
+          }
+        });
+        gallery.addEventListener("pointermove", (event) => {
+          if (!dragging) return;
+          gallery.scrollLeft = startScroll - (event.clientX - startX);
+          const now = performance.now();
+          const dt = Math.max(1, now - lastTime);
+          velocity = (gallery.scrollLeft - lastScroll) / dt;
+          lastScroll = gallery.scrollLeft;
+          lastTime = now;
+        });
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          gallery.classList.remove("is-dragging");
+          if (!prefersReducedMotion) {
+            let v = velocity * 16;
+            const stepMomentum = () => {
+              if (Math.abs(v) < 0.4) {
+                momentumRaf = 0;
+                return;
+              }
+              gallery.scrollLeft += v;
+              v *= 0.94;
+              momentumRaf = requestAnimationFrame(stepMomentum);
+            };
+            momentumRaf = requestAnimationFrame(stepMomentum);
+          }
+        };
+        gallery.addEventListener("pointerup", endDrag);
+        gallery.addEventListener("pointercancel", endDrag);
+        window.addEventListener("resize", updateGallery);
+        window.addEventListener("load", updateGallery);
+        updateGallery();
+      }
+
+      // --- Plan builder: JSON data in the DOM, wired boringly on purpose ---
+      const builderRoot = document.querySelector<HTMLElement>("[data-builder]");
+      const builderDataEl = document.getElementById("builder-data");
+      if (builderRoot && builderDataEl) {
+        type BuilderItem = {
+          title: string;
+          description: string;
+          highlights: string[];
+          href: string;
+          image: { src: string; alt: string; width: number; height: number };
+        };
+        let builderItems: BuilderItem[] = [];
+        try {
+          builderItems = JSON.parse(
+            builderDataEl.textContent || "[]"
+          ) as BuilderItem[];
+        } catch {
+          builderItems = [];
+        }
+        const bPhoto =
+          builderRoot.querySelector<HTMLImageElement>("[data-builder-photo]");
+        const bMedia =
+          builderRoot.querySelector<HTMLElement>("[data-builder-media]");
+        const bTitle =
+          builderRoot.querySelector<HTMLElement>("[data-builder-title]");
+        const bDesc =
+          builderRoot.querySelector<HTMLElement>("[data-builder-desc]");
+        const bList =
+          builderRoot.querySelector<HTMLElement>("[data-builder-list]");
+        const bCta =
+          builderRoot.querySelector<HTMLAnchorElement>("[data-builder-cta]");
+
+        const applyBuilder = (index: number, animate = true) => {
+          const item = builderItems[index];
+          if (!item) return;
+          if (bPhoto) {
+            bPhoto.src = item.image.src;
+            bPhoto.alt = item.image.alt;
+            bPhoto.width = item.image.width;
+            bPhoto.height = item.image.height;
+          }
+          if (bTitle) bTitle.textContent = item.title;
+          if (bDesc) bDesc.textContent = item.description;
+          if (bCta) bCta.href = item.href;
+          if (bList) {
+            bList.innerHTML = "";
+            item.highlights.forEach((highlight, hi) => {
+              const li = document.createElement("li");
+              li.style.setProperty("--i", String(hi));
+              li.textContent = highlight;
+              bList.appendChild(li);
+            });
+          }
+          builderRoot.setAttribute("data-builder-active", String(index));
+          if (animate && bMedia) {
+            bMedia.classList.remove("is-swapping");
+            void bMedia.offsetWidth;
+            bMedia.classList.add("is-swapping");
+          }
+        };
+
+        const applyFromRadio = (
+          radio: HTMLInputElement | null,
+          animate = true
+        ) => {
+          if (radio) applyBuilder(Number(radio.value), animate);
+        };
+
+        // change covers keyboard arrows/space; click covers mouse/tap.
+        // Both are idempotent, so firing twice is harmless.
+        builderRoot.addEventListener("change", (event) => {
+          const target = event.target as HTMLInputElement;
+          if (target.matches?.("[data-builder-radio]") && target.checked) {
+            applyFromRadio(target);
+          }
+        });
+        builderRoot.addEventListener("click", (event) => {
+          const target = event.target as HTMLInputElement;
+          if (target.matches?.("[data-builder-radio]")) {
+            applyFromRadio(target);
+          }
+        });
+
+        applyFromRadio(
+          builderRoot.querySelector<HTMLInputElement>(
+            "[data-builder-radio]:checked"
+          ),
+          false
+        );
+      }
+    </script>
   </body>
 </html>
